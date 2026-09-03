@@ -1,0 +1,239 @@
+import { useState, useRef } from "react";
+
+interface Props {
+  onBack: () => void;
+}
+
+const RELATED = [
+  { title: "The Power of Prayer", creator: "Grace Community", views: "87K", duration: "22:10", img: "https://images.unsplash.com/photo-1744479534061-436c4f2f2ad0?w=300&h=170&fit=crop&auto=format" },
+  { title: "Walking by Faith", creator: "Pastor Michael Smith", views: "124K", duration: "31:05", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format" },
+  { title: "God's Plan for Your Life", creator: "12:30 Ministries", views: "33K", duration: "18:20", img: "https://images.unsplash.com/photo-1651212332505-300a7539a5cc?w=300&h=170&fit=crop&auto=format" },
+  { title: "Faith Over Fear", creator: "New Life Ministries", views: "52K", duration: "10:15", img: "https://images.unsplash.com/photo-1558518665-aa41dba55e2c?w=300&h=170&fit=crop&auto=format" },
+];
+
+const BIBLE_REFS = ["Matthew 6:25-34", "Hebrews 11:1", "Romans 8:28", "2 Corinthians 5:7"];
+
+const COMMENTS = [
+  { name: "Sarah M.", text: "This message really touched me! God is so good! 🙏", time: "2h", avatar: "SM" },
+  { name: "David K.", text: "Pastor Michael's messages always speak directly to my heart.", time: "5h", avatar: "DK" },
+  { name: "Grace T.", text: "Sharing this with my entire Bible study group 🔥", time: "1d", avatar: "GT" },
+];
+
+export default function VideoScreen({ onBack }: Props) {
+  const [playing, setPlaying] = useState(false);
+  const [progress, setProgress] = useState(0.38);
+  const [liked, setLiked] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [subscribed, setSubscribed] = useState(false);
+  const [showDescription, setShowDescription] = useState(false);
+  const [commentText, setCommentText] = useState("");
+
+  const scrub = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setProgress((e.clientX - rect.left) / rect.width);
+  };
+
+  return (
+    <div className="flex flex-col h-full overflow-y-auto scrollbar-hide" style={{ background: "#0a0814" }}>
+      {/* Video area */}
+      <div
+        className="relative flex-shrink-0"
+        style={{ background: "#000", aspectRatio: "16/9" }}
+        onClick={() => setPlaying(!playing)}
+      >
+        <img
+          src="https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=800&h=450&fit=crop&auto=format"
+          alt="Video thumbnail"
+          className="w-full h-full object-cover"
+          style={{ opacity: playing ? 0.7 : 1 }}
+        />
+        {/* Overlay controls */}
+        <div className="absolute inset-0 flex flex-col justify-between p-4">
+          <div className="flex items-center justify-between">
+            <button
+              onClick={(e) => { e.stopPropagation(); onBack(); }}
+              className="w-9 h-9 flex items-center justify-center rounded-full"
+              style={{ background: "rgba(0,0,0,0.5)" }}
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
+                <path d="M19 12H5M12 5l-7 7 7 7" />
+              </svg>
+            </button>
+            <div className="flex gap-2">
+              <ControlBtn icon="⋮" />
+            </div>
+          </div>
+
+          {/* Center play btn */}
+          <div className="flex items-center justify-center">
+            <div
+              className="w-14 h-14 rounded-full flex items-center justify-center"
+              style={{ background: "rgba(124,92,252,0.8)" }}
+            >
+              {playing ? (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
+              ) : (
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><polygon points="5,3 19,12 5,21" /></svg>
+              )}
+            </div>
+          </div>
+
+          {/* Bottom controls */}
+          <div>
+            {/* Progress bar */}
+            <div className="mb-2 cursor-pointer" onClick={(e) => { e.stopPropagation(); scrub(e); }}>
+              <div className="h-1 rounded-full" style={{ background: "rgba(255,255,255,0.3)" }}>
+                <div className="h-full rounded-full relative" style={{ width: `${progress * 100}%`, background: "#7c5cfc" }}>
+                  <div className="absolute right-0 top-1/2 -translate-y-1/2 w-3.5 h-3.5 rounded-full bg-white shadow" style={{ transform: "translateY(-50%) translateX(50%)" }} />
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between text-xs text-white/70">
+              <span>17:22 / 28:45</span>
+              <div className="flex gap-3">
+                <span className="text-white/70">1x</span>
+                <span className="text-white/70">HD</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" strokeWidth="2" strokeLinecap="round">
+                  <path d="M8 3H5a2 2 0 00-2 2v3m18 0V5a2 2 0 00-2-2h-3m0 18h3a2 2 0 002-2v-3M3 16v3a2 2 0 002 2h3" />
+                </svg>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Content area */}
+      <div className="flex-1 rounded-t-3xl -mt-4 overflow-y-auto scrollbar-hide" style={{ background: "#fff" }}>
+        <div className="px-5 pt-5">
+          {/* Title */}
+          <h2 className="text-lg font-bold text-gray-900 leading-snug mb-1">The Power of Prayer</h2>
+          <p className="text-sm text-gray-400 mb-4">25,360 views · 2 days ago</p>
+
+          {/* Action bar */}
+          <div className="flex items-center justify-between pb-4 border-b mb-4" style={{ borderColor: "#f3f0ff" }}>
+            {[
+              { label: "Like", icon: liked ? "❤️" : "🤍", onPress: () => setLiked(!liked), active: liked },
+              { label: "Dislike", icon: "👎", onPress: () => {}, active: false },
+              { label: "Comment", icon: "💬", onPress: () => {}, active: false },
+              { label: "Share", icon: "↗", onPress: () => {}, active: false },
+              { label: "Save", icon: saved ? "🔖" : "🏷️", onPress: () => setSaved(!saved), active: saved },
+            ].map((a) => (
+              <button key={a.label} onClick={a.onPress} className="flex flex-col items-center gap-1">
+                <span className="text-xl">{a.icon}</span>
+                <span className="text-[10px] font-medium text-gray-400">{a.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* Creator */}
+          <div className="flex items-center gap-3 mb-4">
+            <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold" style={{ background: "#7c5cfc" }}>GC</div>
+            <div className="flex-1">
+              <p className="font-semibold text-gray-900 text-sm">Grace Community Church</p>
+              <p className="text-xs text-gray-400">128K subscribers</p>
+            </div>
+            <button
+              onClick={() => setSubscribed(!subscribed)}
+              className="px-4 py-2 rounded-full text-sm font-semibold transition-all"
+              style={subscribed ? { background: "#f3f0ff", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
+            >
+              {subscribed ? "Following" : "Follow"}
+            </button>
+          </div>
+
+          {/* Description */}
+          <button
+            className="w-full text-left p-4 rounded-2xl mb-4"
+            style={{ background: "#f8f7ff" }}
+            onClick={() => setShowDescription(!showDescription)}
+          >
+            <p className="text-sm text-gray-700 leading-relaxed" style={{ display: showDescription ? "block" : "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+              Prayer changes everything. Join us as we learn how to build a deeper prayer life and see God move in amazing ways. In this powerful message, Pastor Michael Smith walks us through the principles of effective prayer from Matthew 6 and James 5. Don't miss this life-changing series.
+            </p>
+            <span className="text-xs font-semibold mt-1 block" style={{ color: "#7c5cfc" }}>
+              {showDescription ? "Show less" : "...more"}
+            </span>
+          </button>
+
+          {/* Bible references */}
+          <div className="mb-5">
+            <p className="font-semibold text-gray-900 text-sm mb-2">Bible References</p>
+            <div className="flex flex-wrap gap-2">
+              {BIBLE_REFS.map((ref) => (
+                <span key={ref} className="px-3 py-1.5 rounded-full text-xs font-semibold" style={{ background: "#f3f0ff", color: "#7c5cfc" }}>
+                  {ref}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Comments */}
+          <div className="mb-4">
+            <p className="font-semibold text-gray-900 text-sm mb-3">Comments <span className="text-gray-400 font-normal">146</span></p>
+            <div className="flex gap-3 mb-4">
+              <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: "#7c5cfc" }}>J</div>
+              <div className="flex-1 relative">
+                <input
+                  value={commentText}
+                  onChange={(e) => setCommentText(e.target.value)}
+                  placeholder="Add a comment…"
+                  className="w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm outline-none"
+                  style={{ borderColor: "#e5e7eb", background: "#fafafa" }}
+                />
+                {commentText && (
+                  <button className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#7c5cfc" }}>
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
+                  </button>
+                )}
+              </div>
+            </div>
+            {COMMENTS.map((c, i) => (
+              <div key={i} className="flex gap-3 mb-3">
+                <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: ["#7c5cfc", "#10b981", "#f97316"][i % 3] }}>{c.avatar}</div>
+                <div className="flex-1">
+                  <div className="flex items-baseline gap-2">
+                    <p className="text-xs font-semibold text-gray-900">{c.name}</p>
+                    <p className="text-[10px] text-gray-400">{c.time}</p>
+                  </div>
+                  <p className="text-sm text-gray-700 mt-0.5">{c.text}</p>
+                  <div className="flex gap-4 mt-1.5">
+                    <button className="text-[11px] text-gray-400 font-medium">👍</button>
+                    <button className="text-[11px] text-gray-400 font-medium">Reply</button>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Related */}
+          <div className="mb-6">
+            <p className="font-semibold text-gray-900 text-base mb-3">Related Videos</p>
+            <div className="flex flex-col gap-3">
+              {RELATED.map((v, i) => (
+                <div key={i} className="flex gap-3 items-start">
+                  <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
+                    <img src={v.img} alt={v.title} className="w-full h-full object-cover" />
+                    <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-semibold px-1 py-0.5 rounded">{v.duration}</span>
+                  </div>
+                  <div className="flex-1">
+                    <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{v.title}</p>
+                    <p className="text-xs text-gray-400 mt-0.5">{v.creator}</p>
+                    <p className="text-xs text-gray-400">{v.views} views</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ControlBtn({ icon }: { icon: string }) {
+  return (
+    <div className="w-9 h-9 flex items-center justify-center rounded-full text-white font-bold" style={{ background: "rgba(0,0,0,0.5)" }}>
+      {icon}
+    </div>
+  );
+}

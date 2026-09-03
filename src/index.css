@@ -1,7 +1,45 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap');
 @import 'tailwindcss';
 
 html,
 body,
 #root {
   height: 100%;
+}
+
+:root {
+  --purple-50: #f5f3ff;
+  --purple-100: #ede9fe;
+  --purple-500: #7c5cfc;
+  --purple-600: #6c3ff5;
+  --purple-700: #5b35d5;
+  --purple-900: #2d1b69;
+  --gold: #f5c518;
+  --gold-dark: #d4a017;
+  --bg: #ffffff;
+  --bg-secondary: #f8f7ff;
+  --text-primary: #0f0e1a;
+  --text-secondary: #6b7280;
+  --text-muted: #9ca3af;
+  --border: #e5e7eb;
+  --card-bg: #ffffff;
+  --dark-bg: #0a0814;
+  --dark-surface: #130f24;
+  --dark-card: #1c1635;
+}
+
+* {
+  font-family: 'Poppins', sans-serif;
+}
+
+.scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.bottom-safe {
+  padding-bottom: env(safe-area-inset-bottom, 16px);
 }

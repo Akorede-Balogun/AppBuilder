@@ -1,0 +1,181 @@
+import { useState } from "react";
+
+interface Props {
+  onVideoPress: () => void;
+}
+
+const FILTER_TABS = ["All", "Videos", "Churches", "Creators", "Playlists", "Live"];
+
+const CATEGORIES = [
+  { label: "Sermons", emoji: "📖", color: "#7c5cfc" },
+  { label: "Worship", emoji: "🎵", color: "#f5c518" },
+  { label: "Bible Study", emoji: "✝️", color: "#10b981" },
+  { label: "Testimonies", emoji: "🙏", color: "#f97316" },
+  { label: "Movies", emoji: "🎬", color: "#ef4444" },
+  { label: "Devotionals", emoji: "☀️", color: "#3b82f6" },
+  { label: "Prayer", emoji: "🕊️", color: "#8b5cf6" },
+  { label: "Kids", emoji: "⭐", color: "#ec4899" },
+  { label: "Youth", emoji: "⚡", color: "#14b8a6" },
+  { label: "Marriage", emoji: "💍", color: "#f43f5e" },
+  { label: "Leadership", emoji: "🏆", color: "#a855f7" },
+  { label: "Missions", emoji: "🌍", color: "#22c55e" },
+];
+
+const TRENDING = [
+  { title: "Faith That Moves Mountains", creator: "Hope Church", views: "234K", duration: "35:18", img: "https://images.unsplash.com/photo-1541346183200-e8e117d945dd?w=300&h=170&fit=crop&auto=format" },
+  { title: "Living for His Glory", creator: "Grace Community", views: "189K", duration: "28:45", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format" },
+];
+
+const CHURCHES = [
+  { name: "Grace Community Church", location: "Atlanta, GA", followers: "1.2M", avatar: "GC", color: "#7c5cfc" },
+  { name: "New Life Ministries", location: "Houston, TX", followers: "890K", avatar: "NL", color: "#10b981" },
+  { name: "Hope Fellowship", location: "Chicago, IL", followers: "456K", avatar: "HF", color: "#3b82f6" },
+  { name: "Hillside Church", location: "Los Angeles, CA", followers: "320K", avatar: "HC", color: "#f97316" },
+];
+
+export default function ExploreScreen({ onVideoPress }: Props) {
+  const [activeTab, setActiveTab] = useState("All");
+  const [searchValue, setSearchValue] = useState("");
+  const [searchFocused, setSearchFocused] = useState(false);
+
+  return (
+    <div className="flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+      {/* Header */}
+      <div className="px-5 pt-5 pb-3">
+        <div className="flex items-center justify-between mb-4">
+          <h1 className="text-2xl font-bold text-gray-900">Explore</h1>
+          <button className="p-2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round">
+              <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
+            </svg>
+          </button>
+        </div>
+
+        {/* Search bar */}
+        <div className="relative flex items-center">
+          <svg className="absolute left-4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round">
+            <circle cx="11" cy="11" r="8" />
+            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+          </svg>
+          <input
+            value={searchValue}
+            onChange={(e) => setSearchValue(e.target.value)}
+            onFocus={() => setSearchFocused(true)}
+            onBlur={() => setSearchFocused(false)}
+            placeholder="Search videos, churches, creators…"
+            className="w-full pl-11 pr-4 py-3 rounded-2xl text-sm outline-none transition-all"
+            style={{
+              background: "#f5f3ff",
+              color: "#0f0e1a",
+              border: `2px solid ${searchFocused ? "#7c5cfc" : "transparent"}`,
+            }}
+          />
+          {searchValue && (
+            <button onClick={() => setSearchValue("")} className="absolute right-4">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2.5" strokeLinecap="round">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          )}
+        </div>
+      </div>
+
+      {/* Filter tabs */}
+      <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide">
+        {FILTER_TABS.map((t) => (
+          <button
+            key={t}
+            onClick={() => setActiveTab(t)}
+            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all"
+            style={
+              activeTab === t
+                ? { background: "#7c5cfc", color: "#fff" }
+                : { background: "#f3f0ff", color: "#7c5cfc" }
+            }
+          >
+            {t}
+          </button>
+        ))}
+      </div>
+
+      {/* Categories grid */}
+      <div className="px-5 mb-5">
+        <p className="font-bold text-gray-900 text-base mb-3">Browse by Category</p>
+        <div className="grid grid-cols-3 gap-2.5">
+          {CATEGORIES.map((cat) => (
+            <button
+              key={cat.label}
+              className="flex flex-col items-center justify-center gap-1.5 py-4 rounded-2xl transition-all active:scale-95"
+              style={{ background: `${cat.color}15` }}
+            >
+              <span className="text-2xl">{cat.emoji}</span>
+              <span className="text-xs font-semibold" style={{ color: cat.color }}>{cat.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Trending Now */}
+      <div className="px-5 mb-5">
+        <div className="flex items-center justify-between mb-3">
+          <p className="font-bold text-gray-900 text-base">Trending Now 🔥</p>
+          <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
+        </div>
+        <div className="flex flex-col gap-3">
+          {TRENDING.map((v, i) => (
+            <button
+              key={i}
+              onClick={onVideoPress}
+              className="flex gap-3 items-start text-left"
+            >
+              <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
+                <img src={v.img} alt={v.title} className="w-full h-full object-cover" />
+                <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">{v.duration}</span>
+              </div>
+              <div className="flex-1">
+                <p className="text-sm font-semibold text-gray-900 leading-snug">{v.title}</p>
+                <p className="text-xs text-gray-400 mt-1">{v.creator}</p>
+                <p className="text-xs text-gray-400">{v.views} views</p>
+              </div>
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Popular Churches */}
+      <div className="px-5 mb-6">
+        <div className="flex items-center justify-between mb-3">
+          <p className="font-bold text-gray-900 text-base">Popular Churches</p>
+          <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
+        </div>
+        <div className="flex flex-col gap-3">
+          {CHURCHES.map((ch, i) => (
+            <ChurchRow key={i} church={ch} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ChurchRow({ church }: { church: typeof CHURCHES[0] }) {
+  const [following, setFollowing] = useState(false);
+  return (
+    <div className="flex items-center gap-3">
+      <div className="w-12 h-12 rounded-2xl flex items-center justify-center text-white font-bold text-sm" style={{ background: church.color }}>
+        {church.avatar}
+      </div>
+      <div className="flex-1 min-w-0">
+        <p className="text-sm font-semibold text-gray-900 truncate">{church.name}</p>
+        <p className="text-xs text-gray-400">{church.location} · {church.followers} followers</p>
+      </div>
+      <button
+        onClick={() => setFollowing(!following)}
+        className="text-xs font-semibold px-3 py-1.5 rounded-full flex-shrink-0 transition-all"
+        style={following ? { background: "#f3f0ff", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
+      >
+        {following ? "Following" : "Follow"}
+      </button>
+    </div>
+  );
+}
