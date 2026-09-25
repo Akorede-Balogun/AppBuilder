@@ -4,7 +4,7 @@ interface Props {
   onBack: () => void;
 }
 
-type CreateStep = "menu" | "upload" | "details";
+type CreateStep = "menu" | "upload" | "details" | "live";
 
 export default function CreateScreen({ onBack }: Props) {
   const [step, setStep] = useState<CreateStep>("menu");
@@ -14,6 +14,8 @@ export default function CreateScreen({ onBack }: Props) {
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Sermons");
   const [visibility, setVisibility] = useState("Public");
+  const [liveTitle, setLiveTitle] = useState("");
+  const [isLive, setIsLive] = useState(false);
 
   const startUpload = () => {
     setUploading(true);
@@ -47,7 +49,7 @@ export default function CreateScreen({ onBack }: Props) {
 
           {[
             { icon: "🎬", label: "Upload Video", desc: "Share sermons, teaching & worship", action: () => { setStep("upload"); startUpload(); } },
-            { icon: "🔴", label: "Go Live", desc: "Stream in real-time to your community", action: onBack },
+            { icon: "🔴", label: "Go Live", desc: "Stream in real-time to your community", action: () => setStep("live") },
             { icon: "🎵", label: "Upload Audio", desc: "Share music, podcasts & prayers", action: onBack },
             { icon: "🖼️", label: "Upload Image", desc: "Share photos & graphics", action: onBack },
             { icon: "📄", label: "Upload Document", desc: "Study guides, devotionals & more", action: onBack },
@@ -68,6 +70,82 @@ export default function CreateScreen({ onBack }: Props) {
               </svg>
             </button>
           ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (step === "live") {
+    return (
+      <div className="create-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+        <div className="flex items-center gap-3 px-5 pt-5 pb-4">
+          <button onClick={() => setStep("menu")} className="p-1" aria-label="Back to create options">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2.5" strokeLinecap="round">
+              <path d="M19 12H5M12 5l-7 7 7 7" />
+            </svg>
+          </button>
+          <div>
+            <h1 className="text-xl font-bold text-gray-900">Go Live</h1>
+            <p className="text-xs text-gray-400">Preview your stream before broadcasting</p>
+          </div>
+        </div>
+
+        <div className="px-5 pb-6 flex flex-col gap-4">
+          <div className="relative overflow-hidden rounded-2xl bg-black" style={{ aspectRatio: "16/9" }}>
+            <video
+              className="h-full w-full object-cover"
+              src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+              poster="https://images.unsplash.com/photo-1570786032462-2efc3ca8fccd?w=1280&h=720&fit=crop&auto=format"
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
+            <div className="absolute left-3 top-3 flex items-center gap-2">
+              <span className="rounded-full bg-red-500 px-2.5 py-1 text-[10px] font-bold text-white">
+                {isLive ? "LIVE" : "PREVIEW"}
+              </span>
+              {isLive && <span className="rounded-full bg-black/50 px-2.5 py-1 text-[10px] text-white">1,248 watching</span>}
+            </div>
+            <p className="absolute bottom-3 left-3 right-3 text-sm font-semibold text-white">
+              {liveTitle || "Your livestream title will appear here"}
+            </p>
+          </div>
+
+          <Field label="Stream title" value={liveTitle} onChange={setLiveTitle} placeholder="Sunday Worship Experience" />
+          <Field label="Description" value={description} onChange={setDescription} placeholder="Tell your community what this stream is about." multiline />
+
+          <div>
+            <label className="text-xs font-semibold text-gray-600 mb-1.5 block">Audience</label>
+            <div className="grid grid-cols-3 gap-2">
+              {["Public", "Followers", "Private"].map((option) => (
+                <button
+                  key={option}
+                  onClick={() => setVisibility(option)}
+                  className="rounded-xl border py-2.5 text-xs font-semibold"
+                  style={visibility === option ? { background: "#7c5cfc", borderColor: "#7c5cfc", color: "#fff" } : { borderColor: "#e5e7eb", color: "#4b5563" }}
+                >
+                  {option}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            disabled={!liveTitle.trim()}
+            onClick={() => setIsLive((current) => !current)}
+            className="w-full rounded-2xl py-3.5 text-sm font-semibold text-white transition-all disabled:opacity-40"
+            style={{ background: isLive ? "#ef4444" : "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
+          >
+            {isLive ? "End Stream" : "Start Live"}
+          </button>
+          {isLive && (
+            <div className="rounded-2xl border border-red-100 bg-red-50 p-4 text-center">
+              <p className="text-sm font-semibold text-red-600">You are live</p>
+              <p className="mt-1 text-xs text-red-400">Your community has been notified.</p>
+            </div>
+          )}
         </div>
       </div>
     );

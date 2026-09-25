@@ -24,7 +24,7 @@ export default function ProfileScreen({ onVideoPress }: Props) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="profile-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-5 pb-3">
         <h1 className="text-xl font-bold text-gray-900">Profile</h1>
@@ -101,7 +101,7 @@ export default function ProfileScreen({ onVideoPress }: Props) {
 
       {/* Video grid */}
       {activeTab === "Videos" && (
-        <div className="grid grid-cols-3 gap-0.5 flex-1">
+        <div className="profile-video-grid grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-0.5 flex-1">
           {USER_VIDEOS.map((v, i) => (
             <button key={i} onClick={onVideoPress} className="relative" style={{ aspectRatio: "9/16" }}>
               <img src={v.img} alt="video" className="w-full h-full object-cover" />

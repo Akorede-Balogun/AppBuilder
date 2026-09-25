@@ -39,7 +39,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
   const [searchFocused, setSearchFocused] = useState(false);
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="explore-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
       {/* Header */}
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-center justify-between mb-4">
@@ -101,7 +101,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       {/* Categories grid */}
       <div className="px-5 mb-5">
         <p className="font-bold text-gray-900 text-base mb-3">Browse by Category</p>
-        <div className="grid grid-cols-3 gap-2.5">
+        <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.label}
@@ -121,7 +121,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
           <p className="font-bold text-gray-900 text-base">Trending Now 🔥</p>
           <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {TRENDING.map((v, i) => (
             <button
               key={i}
@@ -148,7 +148,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
           <p className="font-bold text-gray-900 text-base">Popular Churches</p>
           <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
         </div>
-        <div className="flex flex-col gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
           {CHURCHES.map((ch, i) => (
             <ChurchRow key={i} church={ch} />
           ))}

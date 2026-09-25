@@ -20,6 +20,7 @@ const COMMENTS = [
 ];
 
 export default function VideoScreen({ onBack }: Props) {
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0.38);
   const [liked, setLiked] = useState(false);
@@ -27,25 +28,64 @@ export default function VideoScreen({ onBack }: Props) {
   const [subscribed, setSubscribed] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [commentText, setCommentText] = useState("");
+  const [comments, setComments] = useState(COMMENTS);
+  const [duration, setDuration] = useState(0);
 
   const scrub = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    setProgress((e.clientX - rect.left) / rect.width);
+    const nextProgress = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    setProgress(nextProgress);
+    if (videoRef.current && duration) {
+      videoRef.current.currentTime = nextProgress * duration;
+    }
+  };
+
+  const togglePlayback = () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      void video.play();
+    } else {
+      video.pause();
+    }
+  };
+
+  const formatTime = (value: number) => {
+    if (!Number.isFinite(value)) return "0:00";
+    const minutes = Math.floor(value / 60);
+    const seconds = Math.floor(value % 60).toString().padStart(2, "0");
+    return `${minutes}:${seconds}`;
+  };
+
+  const submitComment = () => {
+    const text = commentText.trim();
+    if (!text) return;
+    setComments((current) => [{ name: "James P.", text, time: "Now", avatar: "JP" }, ...current]);
+    setCommentText("");
   };
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto scrollbar-hide" style={{ background: "#0a0814" }}>
+    <div className="video-screen flex flex-col h-full overflow-y-auto scrollbar-hide" style={{ background: "#0a0814" }}>
       {/* Video area */}
       <div
-        className="relative flex-shrink-0"
+        className="video-stage relative flex-shrink-0"
         style={{ background: "#000", aspectRatio: "16/9" }}
-        onClick={() => setPlaying(!playing)}
+        onClick={togglePlayback}
       >
-        <img
-          src="https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=800&h=450&fit=crop&auto=format"
-          alt="Video thumbnail"
+        <video
+          ref={videoRef}
+          src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+          poster="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1280&h=720&fit=crop&auto=format"
+          preload="metadata"
           className="w-full h-full object-cover"
-          style={{ opacity: playing ? 0.7 : 1 }}
+          onPlay={() => setPlaying(true)}
+          onPause={() => setPlaying(false)}
+          onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onTimeUpdate={(e) => {
+            const video = e.currentTarget;
+            if (video.duration) setProgress(video.currentTime / video.duration);
+          }}
+          onEnded={() => setPlaying(false)}
         />
         {/* Overlay controls */}
         <div className="absolute inset-0 flex flex-col justify-between p-4">
@@ -89,7 +129,7 @@ export default function VideoScreen({ onBack }: Props) {
               </div>
             </div>
             <div className="flex items-center justify-between text-xs text-white/70">
-              <span>17:22 / 28:45</span>
+              <span>{formatTime((videoRef.current?.currentTime ?? 0))} / {formatTime(duration)}</span>
               <div className="flex gap-3">
                 <span className="text-white/70">1x</span>
                 <span className="text-white/70">HD</span>
@@ -103,8 +143,8 @@ export default function VideoScreen({ onBack }: Props) {
       </div>
 
       {/* Content area */}
-      <div className="flex-1 rounded-t-3xl -mt-4 overflow-y-auto scrollbar-hide" style={{ background: "#fff" }}>
-        <div className="px-5 pt-5">
+      <div className="video-details flex-1 rounded-t-3xl -mt-4 overflow-y-auto scrollbar-hide" style={{ background: "#fff" }}>
+        <div className="video-details-inner px-5 pt-5">
           {/* Title */}
           <h2 className="text-lg font-bold text-gray-900 leading-snug mb-1">The Power of Prayer</h2>
           <p className="text-sm text-gray-400 mb-4">25,360 views · 2 days ago</p>
@@ -176,18 +216,21 @@ export default function VideoScreen({ onBack }: Props) {
                 <input
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") submitComment();
+                  }}
                   placeholder="Add a comment…"
                   className="w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm outline-none"
                   style={{ borderColor: "#e5e7eb", background: "#fafafa" }}
                 />
                 {commentText && (
-                  <button className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#7c5cfc" }}>
+                  <button onClick={submitComment} aria-label="Post comment" className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#7c5cfc" }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
                   </button>
                 )}
               </div>
             </div>
-            {COMMENTS.map((c, i) => (
+            {comments.map((c, i) => (
               <div key={i} className="flex gap-3 mb-3">
                 <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: ["#7c5cfc", "#10b981", "#f97316"][i % 3] }}>{c.avatar}</div>
                 <div className="flex-1">

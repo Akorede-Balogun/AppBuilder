@@ -36,23 +36,11 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center"
-      style={{ background: "linear-gradient(135deg, #1a0a3e 0%, #2d1265 40%, #0f0824 100%)" }}>
-      {/* Phone frame */}
-      <div
-        className="relative flex flex-col overflow-hidden shadow-2xl"
-        style={{
-          width: 390,
-          height: 844,
-          borderRadius: 44,
-          background: "#ffffff",
-          border: "10px solid #1a1a2e",
-          boxShadow: "0 0 0 2px #333, 0 40px 80px rgba(0,0,0,0.6)",
-        }}
-      >
+    <div className="app-canvas">
+      <div className="app-frame">
         {/* Status bar */}
         <div
-          className="flex-shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-xs font-semibold"
+          className="mobile-status-bar flex-shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-xs font-semibold"
           style={{ color: screen === "video" ? "#fff" : "#0f0e1a", background: screen === "video" ? "transparent" : "transparent", position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}
         >
           <span>9:41</span>
@@ -64,7 +52,7 @@ export default function App() {
         </div>
 
         {/* Screen content */}
-        <div className="flex-1 overflow-hidden relative" style={{ paddingTop: 20 }}>
+        <main className="app-content" data-screen={screen}>
           {screen === "onboarding" && (
             <OnboardingScreen onComplete={() => navigate("home")} />
           )}
@@ -82,7 +70,7 @@ export default function App() {
           {screen === "create" && (
             <CreateScreen onBack={() => navigate("home")} />
           )}
-        </div>
+        </main>
 
         {/* Bottom nav */}
         {showNav && (

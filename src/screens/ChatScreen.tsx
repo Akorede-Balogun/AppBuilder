@@ -27,11 +27,29 @@ export default function ChatScreen() {
   const [searchValue, setSearchValue] = useState("");
   const [openChat, setOpenChat] = useState<number | null>(null);
   const [messageText, setMessageText] = useState("");
+  const [messages, setMessages] = useState(MESSAGES);
+
+  const sendMessage = () => {
+    const text = messageText.trim();
+    if (!text) return;
+    setMessages((current) => [...current, { from: "me", text, time: "Now" }]);
+    setMessageText("");
+  };
+
+  const visibleConversations = CONVERSATIONS.filter((conversation) => {
+    const matchesSearch = `${conversation.name} ${conversation.last}`.toLowerCase().includes(searchValue.toLowerCase());
+    const matchesTab =
+      activeTab === "All" ||
+      (activeTab === "Unread" && conversation.unread > 0) ||
+      (activeTab === "Groups" && /group|team|project/i.test(conversation.name)) ||
+      (activeTab === "Churches" && /church|ministries/i.test(conversation.name));
+    return matchesSearch && matchesTab;
+  });
 
   if (openChat !== null) {
     const conv = CONVERSATIONS[openChat];
     return (
-      <div className="flex flex-col h-full bg-white">
+      <div className="chat-screen flex flex-col h-full bg-white">
         {/* Chat header */}
         <div className="flex items-center gap-3 px-4 py-3 border-b" style={{ borderColor: "#f3f0ff" }}>
           <button onClick={() => setOpenChat(null)} className="p-1">
@@ -61,7 +79,7 @@ export default function ChatScreen() {
           <div className="text-center">
             <span className="text-xs text-gray-400 bg-gray-100 px-3 py-1 rounded-full">Today</span>
           </div>
-          {MESSAGES.map((m, i) => (
+          {messages.map((m, i) => (
             <div key={i} className={`flex ${m.from === "me" ? "justify-end" : "justify-start"} gap-2`}>
               {m.from === "other" && (
                 <div className="w-7 h-7 rounded-full flex-shrink-0 flex items-center justify-center text-white text-[10px] font-bold self-end" style={{ background: conv.color }}>{conv.avatar[0]}</div>
@@ -92,12 +110,17 @@ export default function ChatScreen() {
             <input
               value={messageText}
               onChange={(e) => setMessageText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") sendMessage();
+              }}
               placeholder="Message…"
               className="w-full px-4 py-2.5 rounded-2xl text-sm outline-none"
               style={{ background: "#f5f3ff", color: "#0f0e1a" }}
             />
           </div>
           <button
+            onClick={sendMessage}
+            aria-label="Send message"
             className="w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 transition-all active:scale-95"
             style={{ background: messageText ? "#7c5cfc" : "#f3f0ff" }}
           >
@@ -115,7 +138,7 @@ export default function ChatScreen() {
   }
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="chat-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
       {/* Header */}
       <div className="px-5 pt-5 pb-3">
         <div className="flex items-center justify-between mb-4">
@@ -156,7 +179,9 @@ export default function ChatScreen() {
 
       {/* Conversation list */}
       <div className="flex flex-col">
-        {CONVERSATIONS.map((conv, i) => (
+        {visibleConversations.map((conv) => {
+          const i = CONVERSATIONS.indexOf(conv);
+          return (
           <button
             key={i}
             onClick={() => setOpenChat(i)}
@@ -179,7 +204,11 @@ export default function ChatScreen() {
               </div>
             )}
           </button>
-        ))}
+          );
+        })}
+        {visibleConversations.length === 0 && (
+          <div className="px-5 py-16 text-center text-sm text-gray-400">No conversations match your filters.</div>
+        )}
       </div>
     </div>
   );

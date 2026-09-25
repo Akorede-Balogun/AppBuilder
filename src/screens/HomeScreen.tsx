@@ -96,7 +96,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
     setSaved((prev) => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; });
 
   return (
-    <div className="flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="home-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3 pt-5">
         <div>
@@ -133,10 +133,10 @@ export default function HomeScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Featured card */}
-      <div className="px-5 mb-5">
+      <div className="featured-wrap px-5 mb-5">
         <button
           onClick={onVideoPress}
-          className="relative w-full rounded-2xl overflow-hidden"
+          className="featured-card relative w-full rounded-2xl overflow-hidden"
           style={{ aspectRatio: "16/9" }}
         >
           <img src={FEATURED.img} alt={FEATURED.title} className="w-full h-full object-cover" />
@@ -154,7 +154,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Recommended for you */}
       <SectionHeader title="Recommended for you" />
-      <div className="flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide">
+      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide">
         {VIDEOS.slice(0, 4).map((v, i) => (
           <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
         ))}
@@ -162,7 +162,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Trending */}
       <SectionHeader title="Trending Now 🔥" />
-      <div className="flex flex-col gap-3 px-5 pb-4">
+      <div className="trending-grid flex flex-col gap-3 px-5 pb-4">
         {VIDEOS.slice(1, 4).map((v, i) => (
           <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
         ))}
@@ -170,7 +170,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Live Now */}
       <SectionHeader title="Live Now 🔴" />
-      <div className="flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide">
+      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide">
         {VIDEOS.filter((v) => v.live || true).slice(0, 3).map((v, i) => (
           <LiveCard key={i} video={v} onPress={onVideoPress} />
         ))}
@@ -178,7 +178,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Recommended Creators */}
       <SectionHeader title="Recommended Creators" />
-      <div className="flex gap-3 px-5 pb-6 overflow-x-auto scrollbar-hide">
+      <div className="video-rail flex gap-3 px-5 pb-6 overflow-x-auto scrollbar-hide">
         {CREATORS.map((c, i) => (
           <CreatorCard key={i} creator={c} />
         ))}
@@ -201,7 +201,7 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
   liked: boolean; saved: boolean; onLike: () => void; onSave: () => void;
 }) {
   return (
-    <div className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm border" style={{ width: 200, borderColor: "#f0eeff" }}>
+    <div className="horizontal-video-card flex-shrink-0 rounded-2xl overflow-hidden shadow-sm border" style={{ width: 200, borderColor: "#f0eeff" }}>
       <button onClick={onPress} className="relative w-full" style={{ aspectRatio: "16/9", display: "block" }}>
         <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
         {video.live && (

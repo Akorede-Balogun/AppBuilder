@@ -12,9 +12,17 @@ export default function BottomNav({ activeTab, onTabPress, onCreatePress }: Prop
 
   return (
     <div
-      className="flex-shrink-0 flex items-center justify-around px-2 pb-4 pt-2 border-t"
+      className="primary-navigation flex-shrink-0 flex items-center justify-around px-2 pb-4 pt-2 border-t"
       style={{ borderColor: "#e5e7eb", background: "#ffffff" }}
     >
+      <div className="desktop-brand">
+        <div className="desktop-brand-mark">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3v18M5 9h14" stroke="white" strokeWidth="2.5" strokeLinecap="round" />
+          </svg>
+        </div>
+        <span>Faith<strong>Stream</strong></span>
+      </div>
       <TabButton
         label="Home"
         active={activeTab === "home"}
@@ -35,17 +43,12 @@ export default function BottomNav({ activeTab, onTabPress, onCreatePress }: Prop
       {/* Create FAB */}
       <button
         onClick={onCreatePress}
-        className="flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95"
-        style={{
-          width: 52,
-          height: 52,
-          background: "linear-gradient(135deg, #7c5cfc, #5b35d5)",
-          marginTop: -16,
-        }}
+        className="create-navigation-button flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95"
       >
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
           <path d="M12 5v14M5 12h14" />
         </svg>
+        <span>Create</span>
       </button>
 
       <TabButton
@@ -75,7 +78,7 @@ function TabButton({ label, active, onPress, activeColor, inactiveColor, icon }:
   return (
     <button
       onClick={onPress}
-      className="flex flex-col items-center gap-0.5 transition-all active:scale-95"
+      className="navigation-tab flex flex-col items-center gap-0.5 transition-all active:scale-95"
       style={{ color: active ? activeColor : inactiveColor, minWidth: 52 }}
     >
       <div style={{ color: active ? activeColor : inactiveColor }}>{icon}</div>
