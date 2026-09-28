@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useUser, initialsOf } from "../user";
 
 interface Props {
   onVideoPress: () => void;
@@ -16,11 +17,17 @@ const USER_VIDEOS = [
 ];
 
 export default function ProfileScreen({ onVideoPress }: Props) {
+  const { user, initials, updateUser } = useUser();
   const [activeTab, setActiveTab] = useState("Videos");
   const [showSettings, setShowSettings] = useState(false);
+  const [editing, setEditing] = useState(false);
 
   if (showSettings) {
     return <SettingsView onBack={() => setShowSettings(false)} />;
+  }
+
+  if (editing) {
+    return <EditProfileView onClose={() => setEditing(false)} />;
   }
 
   return (
@@ -41,17 +48,17 @@ export default function ProfileScreen({ onVideoPress }: Props) {
         <div className="flex items-start gap-4 mb-4 fs-scale-in">
           <div className="relative">
             <div className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}>
-              JP
+              {initials}
             </div>
             <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full border-2 flex items-center justify-center" style={{ background: "#22c55e", borderColor: "var(--fs-card)" }}>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M20 6L9 17l-5-5" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
             </div>
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>James Peterson</h2>
-            <p className="text-sm" style={{ color: "var(--fs-text-3)" }}>@jamespeterson</p>
+            <h2 className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>{user.name}</h2>
+            <p className="text-sm" style={{ color: "var(--fs-text-3)" }}>@{user.username}</p>
             <p className="text-sm mt-1 leading-relaxed" style={{ color: "var(--fs-text-2)" }}>
-              Follower of Christ ✝️ | Worship leader at Grace Community Church
+              {user.bio}
             </p>
           </div>
         </div>
@@ -72,7 +79,7 @@ export default function ProfileScreen({ onVideoPress }: Props) {
 
         {/* Action buttons */}
         <div className="flex gap-2 fs-fade-up">
-          <button className="flex-1 py-2.5 rounded-xl border font-semibold text-sm transition-all fs-press" style={{ borderColor: "#7c5cfc", color: "#7c5cfc" }}>
+          <button onClick={() => setEditing(true)} className="flex-1 py-2.5 rounded-xl font-semibold text-sm text-white transition-all fs-press" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}>
             Edit Profile
           </button>
           <button className="flex-1 py-2.5 rounded-xl border font-semibold text-sm transition-all fs-press" style={{ borderColor: "var(--fs-border)", color: "var(--fs-text-2)" }}>
@@ -118,6 +125,72 @@ export default function ProfileScreen({ onVideoPress }: Props) {
           No {activeTab.toLowerCase()} yet
         </div>
       )}
+    </div>
+  );
+}
+
+function EditProfileView({ onClose }: { onClose: () => void }) {
+  const { user, updateUser } = useUser();
+  const [name, setName] = useState(user.name);
+  const [username, setUsername] = useState(user.username);
+  const [bio, setBio] = useState(user.bio);
+
+  const save = () => {
+    updateUser({
+      name: name.trim() || user.name,
+      username: username.trim().replace(/^@/, "") || user.username,
+      bio: bio.trim(),
+    });
+    onClose();
+  };
+
+  const field = {
+    background: "var(--fs-input-bg)",
+    color: "var(--fs-text)",
+    borderColor: "var(--fs-border)",
+  } as const;
+
+  return (
+    <div className="flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
+      <div className="flex items-center justify-between px-5 pt-5 pb-4 fs-fade-down">
+        <div className="flex items-center gap-3">
+          <button onClick={onClose} className="p-1 fs-press" aria-label="Cancel">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+          <h1 className="text-xl font-bold" style={{ color: "var(--fs-text)" }}>Edit Profile</h1>
+        </div>
+        <button onClick={save} className="px-4 py-2 rounded-full text-sm font-semibold text-white fs-press" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}>
+          Save
+        </button>
+      </div>
+
+      {/* Avatar preview */}
+      <div className="flex flex-col items-center gap-2 mb-6 fs-scale-in">
+        <div className="w-24 h-24 rounded-full flex items-center justify-center text-white text-3xl font-bold" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)", boxShadow: "0 12px 30px rgba(124,92,252,0.4)" }}>
+          {initialsOf(name)}
+        </div>
+        <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>Avatar updates from your name</p>
+      </div>
+
+      <div className="px-5 flex flex-col gap-4 fs-stagger">
+        <div>
+          <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>Full Name</label>
+          <input value={name} onChange={(e) => setName(e.target.value)} className="w-full px-4 py-3 rounded-xl border text-sm outline-none" style={field} placeholder="MR WILLZ" />
+        </div>
+        <div>
+          <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>Username</label>
+          <div className="relative">
+            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-sm" style={{ color: "var(--fs-text-3)" }}>@</span>
+            <input value={username} onChange={(e) => setUsername(e.target.value)} className="w-full pl-8 pr-4 py-3 rounded-xl border text-sm outline-none" style={field} placeholder="mrwillz" />
+          </div>
+        </div>
+        <div>
+          <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>Bio</label>
+          <textarea value={bio} onChange={(e) => setBio(e.target.value)} rows={4} className="w-full px-4 py-3 rounded-xl border text-sm outline-none resize-none" style={field} placeholder="Tell the community about yourself" />
+        </div>
+      </div>
     </div>
   );
 }

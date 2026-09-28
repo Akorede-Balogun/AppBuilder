@@ -8,6 +8,7 @@ import ProfileScreen from "./screens/ProfileScreen";
 import CreateScreen from "./screens/CreateScreen";
 import BottomNav from "./components/BottomNav";
 import { ThemeProvider, ThemeToggle, useTheme } from "./theme";
+import { UserProvider } from "./user";
 
 export type Screen =
   | "onboarding"
@@ -21,7 +22,9 @@ export type Screen =
 export default function App() {
   return (
     <ThemeProvider>
-      <AppShell />
+      <UserProvider>
+        <AppShell />
+      </UserProvider>
     </ThemeProvider>
   );
 }
@@ -68,7 +71,7 @@ function AppShell() {
             <OnboardingScreen onComplete={() => navigate("home")} />
           )}
           {screen === "home" && (
-            <HomeScreen onVideoPress={() => navigate("video")} />
+            <HomeScreen onVideoPress={() => navigate("video")} onProfilePress={() => navigate("profile")} />
           )}
           {screen === "explore" && (
             <ExploreScreen onVideoPress={() => navigate("video")} />

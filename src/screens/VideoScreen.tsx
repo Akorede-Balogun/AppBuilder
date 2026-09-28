@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import { useUser } from "../user";
 
 interface Props {
   onBack: () => void;
@@ -20,6 +21,7 @@ const COMMENTS = [
 ];
 
 export default function VideoScreen({ onBack }: Props) {
+  const { user, initials } = useUser();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0.38);
@@ -60,7 +62,7 @@ export default function VideoScreen({ onBack }: Props) {
   const submitComment = () => {
     const text = commentText.trim();
     if (!text) return;
-    setComments((current) => [{ name: "James P.", text, time: "Now", avatar: "JP" }, ...current]);
+    setComments((current) => [{ name: user.name, text, time: "Now", avatar: initials }, ...current]);
     setCommentText("");
   };
 

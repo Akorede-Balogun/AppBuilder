@@ -1,7 +1,9 @@
 import { useState } from "react";
+import { useUser } from "../user";
 
 interface Props {
   onVideoPress: () => void;
+  onProfilePress?: () => void;
 }
 
 const CATEGORIES = ["For You", "Following", "Live", "Music", "Podcasts", "Sermons"];
@@ -84,6 +86,16 @@ const LIVE_NOW = [
   { title: "Youth Night Live", creator: "Hillside Fellowship", views: "934 watching", duration: "LIVE", date: "Now", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format", avatar: "HF", live: true },
 ];
 
+// Category each recommended video belongs to (drives the top section tabs)
+const VIDEO_CATEGORY: Record<string, string> = {
+  "The Power of Prayer": "Sermons",
+  "Worship Playlist 2024": "Music",
+  "Faith Over Fear": "Sermons",
+  "God's Plan for Your Life": "Podcasts",
+  "Sunday Live Service": "Live",
+  "The Good Shepherd": "Sermons",
+};
+
 const CREATORS = [
   { name: "Pastor Michael Smith", sub: "128K followers", avatar: "PM", color: "#7c5cfc" },
   { name: "Worship Collective", sub: "89K followers", avatar: "WC", color: "#f5c518" },
@@ -91,7 +103,8 @@ const CREATORS = [
   { name: "Grace Community", sub: "1.2M followers", avatar: "GC", color: "#ef4444" },
 ];
 
-export default function HomeScreen({ onVideoPress }: Props) {
+export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
+  const { user, initials } = useUser();
   const [activeCategory, setActiveCategory] = useState("For You");
   const [liked, setLiked] = useState<Set<number>>(new Set());
   const [saved, setSaved] = useState<Set<number>>(new Set());
@@ -101,35 +114,49 @@ export default function HomeScreen({ onVideoPress }: Props) {
   const toggleSave = (i: number) =>
     setSaved((prev) => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; });
 
+  const firstName = user.name.split(/\s+/)[0] || user.name;
+  const inCategory = VIDEOS.filter((v) => VIDEO_CATEGORY[v.title] === activeCategory);
+
   return (
     <div className="home-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
       <div className="flex items-center justify-between px-5 py-3 pt-5 fs-fade-down">
         <div>
           <p className="text-xs font-medium" style={{ color: "var(--fs-text-3)" }}>Good morning</p>
-          <p className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>James <span>👋</span></p>
+          <p className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>{firstName} <span>👋</span></p>
         </div>
-        <div className="flex items-center gap-3">
-          <button className="relative p-2 fs-press">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--fs-text-2)" strokeWidth="2" strokeLinecap="round">
+        <div className="flex items-center gap-2">
+          <button
+            className="relative flex items-center justify-center w-10 h-10 rounded-full fs-press"
+            style={{ background: "var(--fs-chip)" }}
+            aria-label="Notifications"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c5cfc" strokeWidth="2" strokeLinecap="round">
               <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
             </svg>
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style={{ background: "#7c5cfc" }} />
+            <span className="absolute top-2 right-2 w-2 h-2 rounded-full ring-2" style={{ background: "#ef4444", "--tw-ring-color": "var(--fs-chip)" } as React.CSSProperties} />
           </button>
-          <div className="w-9 h-9 rounded-full flex items-center justify-center text-white text-sm font-bold" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}>J</div>
+          <button
+            onClick={onProfilePress}
+            aria-label="Open profile"
+            className="w-10 h-10 rounded-full flex items-center justify-center text-white text-sm font-bold fs-press ring-2"
+            style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)", "--tw-ring-color": "rgba(124,92,252,0.25)" } as React.CSSProperties}
+          >
+            {initials}
+          </button>
         </div>
       </div>
 
-      {/* Category tabs */}
-      <div className="flex gap-2 px-5 pb-3 overflow-x-auto scrollbar-hide fs-stagger">
+      {/* Section tabs — switch the feed below */}
+      <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide">
         {CATEGORIES.map((c) => (
           <button
             key={c}
             onClick={() => setActiveCategory(c)}
-            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all fs-press"
+            className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all fs-press"
             style={
               activeCategory === c
-                ? { background: "#7c5cfc", color: "#fff" }
+                ? { background: "#7c5cfc", color: "#fff", boxShadow: "0 6px 16px rgba(124,92,252,0.35)" }
                 : { background: "var(--fs-chip)", color: "#7c5cfc" }
             }
           >
@@ -138,65 +165,111 @@ export default function HomeScreen({ onVideoPress }: Props) {
         ))}
       </div>
 
-      {/* Featured card */}
-      <div className="featured-wrap px-5 mb-5">
-        <button
-          onClick={onVideoPress}
-          className="featured-card relative w-full rounded-2xl overflow-hidden fs-scale-in fs-press"
-          style={{ aspectRatio: "16/9" }}
-        >
-          <img src={FEATURED.img} alt={FEATURED.title} className="w-full h-full object-cover" />
-          <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85) 40%, rgba(0,0,0,0.1) 100%)" }} />
-          <div className="absolute bottom-0 left-0 right-0 p-4 text-white">
-            <p className="text-xs font-semibold mb-1" style={{ color: "#f5c518" }}>FEATURED</p>
-            <p className="font-bold text-base leading-snug">{FEATURED.title}</p>
-            <div className="flex items-center justify-between mt-1">
-              <p className="text-xs text-white/70">{FEATURED.creator} • {FEATURED.views} views</p>
-              <span className="text-xs bg-black/50 rounded px-2 py-0.5">{FEATURED.duration}</span>
-            </div>
-          </div>
-        </button>
+      {/* Current section label */}
+      <div className="px-5 mb-3 fs-fade-down">
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#7c5cfc" }}>Section</p>
+        <h2 className="text-xl font-extrabold" style={{ color: "var(--fs-text)" }}>{activeCategory}</h2>
       </div>
 
-      {/* Section: Recommended for you */}
-      <section className="mb-6">
-        <SectionHeader title="Recommended for you" onSeeAll={onVideoPress} />
-        <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
-          {VIDEOS.slice(0, 4).map((v, i) => (
-            <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
-          ))}
-        </div>
-      </section>
+      {activeCategory === "For You" ? (
+        <>
+          {/* Featured banner */}
+          <div className="featured-wrap px-5 mb-6">
+            <button
+              onClick={onVideoPress}
+              className="featured-card group relative w-full rounded-3xl overflow-hidden fs-scale-in fs-press"
+              style={{ aspectRatio: "16/9", boxShadow: "0 20px 45px rgba(124,92,252,0.35)", border: "1px solid rgba(124,92,252,0.35)" }}
+            >
+              <img src={FEATURED.img} alt={FEATURED.title} className="w-full h-full object-cover" />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,6,26,0.92) 35%, rgba(10,6,26,0.15) 100%)" }} />
+              {/* Play affordance */}
+              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center fs-pulse-glow" style={{ background: "rgba(124,92,252,0.9)" }}>
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><polygon points="6,4 20,12 6,20" /></svg>
+              </span>
+              <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white">
+                <span className="inline-block text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-2" style={{ background: "#f5c518", color: "#3a2a00" }}>★ FEATURED</span>
+                <p className="font-extrabold text-xl leading-snug">{FEATURED.title}</p>
+                <div className="flex items-center justify-between mt-2">
+                  <p className="text-xs text-white/80">{FEATURED.creator} • {FEATURED.views} views</p>
+                  <span className="text-xs font-semibold bg-black/50 rounded-full px-2.5 py-1">{FEATURED.duration}</span>
+                </div>
+              </div>
+            </button>
+          </div>
 
-      {/* Section: Trending */}
-      <section className="mb-6">
-        <SectionHeader title="Trending Now 🔥" onSeeAll={onVideoPress} />
-        <div className="trending-grid flex flex-col gap-4 px-5 fs-stagger">
-          {VIDEOS.slice(1, 4).map((v, i) => (
-            <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
-          ))}
-        </div>
-      </section>
+          {/* Recommended for you */}
+          <section className="mb-6">
+            <SectionHeader title="Recommended for you" onSeeAll={onVideoPress} />
+            <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
+              {VIDEOS.slice(0, 4).map((v, i) => (
+                <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
+              ))}
+            </div>
+          </section>
 
-      {/* Section: Live Now */}
-      <section className="mb-6">
-        <SectionHeader title="Live Now 🔴" onSeeAll={onVideoPress} />
-        <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
-          {LIVE_NOW.map((v, i) => (
-            <LiveCard key={i} video={v} onPress={onVideoPress} />
-          ))}
-        </div>
-      </section>
+          {/* Trending */}
+          <section className="mb-6">
+            <SectionHeader title="Trending Now 🔥" onSeeAll={onVideoPress} />
+            <div className="trending-grid flex flex-col gap-4 px-5 fs-stagger">
+              {VIDEOS.slice(1, 4).map((v, i) => (
+                <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
+              ))}
+            </div>
+          </section>
 
-      {/* Section: Recommended Creators */}
-      <section className="mb-4">
-        <SectionHeader title="Recommended Creators" onSeeAll={onVideoPress} />
-        <div className="video-rail flex gap-3 px-5 pb-2 overflow-x-auto scrollbar-hide fs-stagger">
-          {CREATORS.map((c, i) => (
-            <CreatorCard key={i} creator={c} />
-          ))}
+          {/* Live Now */}
+          <section className="mb-6">
+            <SectionHeader title="Live Now 🔴" onSeeAll={() => setActiveCategory("Live")} />
+            <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
+              {LIVE_NOW.map((v, i) => (
+                <LiveCard key={i} video={v} onPress={onVideoPress} />
+              ))}
+            </div>
+          </section>
+
+          {/* Recommended Creators */}
+          <section className="mb-4">
+            <SectionHeader title="Recommended Creators" onSeeAll={() => setActiveCategory("Following")} />
+            <div className="video-rail flex gap-3 px-5 pb-2 overflow-x-auto scrollbar-hide fs-stagger">
+              {CREATORS.map((c, i) => (
+                <CreatorCard key={i} creator={c} />
+              ))}
+            </div>
+          </section>
+        </>
+      ) : activeCategory === "Following" ? (
+        <section className="mb-4">
+          <SectionHeader title="Creators you follow" />
+          <div className="grid grid-cols-2 gap-3 px-5 fs-stagger">
+            {CREATORS.map((c, i) => (
+              <div key={i} className="flex justify-center"><CreatorCard creator={c} /></div>
+            ))}
+          </div>
+        </section>
+      ) : activeCategory === "Live" ? (
+        <section className="mb-4">
+          <SectionHeader title="Live right now 🔴" />
+          <div className="trending-grid grid grid-cols-1 gap-4 px-5 fs-stagger">
+            {LIVE_NOW.map((v, i) => (
+              <LiveWideCard key={i} video={v} onPress={onVideoPress} />
+            ))}
+          </div>
+        </section>
+      ) : inCategory.length > 0 ? (
+        <section className="mb-4">
+          <SectionHeader title={`Top ${activeCategory}`} />
+          <div className="trending-grid flex flex-col gap-4 px-5 fs-stagger">
+            {inCategory.map((v, i) => (
+              <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        <div className="flex-1 flex flex-col items-center justify-center gap-2 px-8 py-16 text-center fs-fade-in">
+          <span className="text-4xl">🕊️</span>
+          <p className="text-sm" style={{ color: "var(--fs-text-3)" }}>No {activeCategory.toLowerCase()} content yet — check back soon.</p>
         </div>
-      </section>
+      )}
     </div>
   );
 }
@@ -281,6 +354,23 @@ function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => 
           <p className="text-[11px] font-semibold leading-tight line-clamp-1">{video.title}</p>
           <p className="text-[10px] text-white/70">{video.views}</p>
         </div>
+      </div>
+    </button>
+  );
+}
+
+function LiveWideCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
+  return (
+    <button onClick={onPress} className="relative w-full rounded-2xl overflow-hidden fs-press" style={{ aspectRatio: "16/9", border: "1px solid var(--fs-border-soft)" }}>
+      <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)" }} />
+      <span className="absolute top-3 left-3 bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+        <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" style={{ animation: "fs-fade-in 1s ease-in-out infinite alternate" }} />
+        LIVE
+      </span>
+      <div className="absolute bottom-0 left-0 right-0 p-4 text-left text-white">
+        <p className="text-sm font-bold leading-tight">{video.title}</p>
+        <p className="text-xs text-white/80 mt-0.5">{video.creator} • {video.views}</p>
       </div>
     </button>
   );

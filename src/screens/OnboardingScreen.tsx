@@ -137,8 +137,8 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
   if (step === "signup") {
     const fields = [
-      { label: "Full Name", placeholder: "James Peterson", type: "text" },
-      { label: "Email", placeholder: "james@example.com", type: "email" },
+      { label: "Full Name", placeholder: "Mr Willz", type: "text" },
+      { label: "Email", placeholder: "mrwillz@example.com", type: "email" },
       { label: "Password", placeholder: "••••••••", type: "password" },
       { label: "Confirm Password", placeholder: "••••••••", type: "password" },
     ];
