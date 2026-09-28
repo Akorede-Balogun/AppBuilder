@@ -86,12 +86,13 @@ export default function ExploreScreen({ onVideoPress }: Props) {
           <button
             key={t}
             onClick={() => setActiveTab(t)}
-            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all fs-press"
-            style={
-              activeTab === t
+            className="flex-shrink-0 flex items-center justify-center px-5 rounded-full text-sm font-semibold whitespace-nowrap transition-colors"
+            style={{
+              height: 38,
+              ...(activeTab === t
                 ? { background: "#7c5cfc", color: "#fff" }
-                : { background: "var(--fs-chip)", color: "#7c5cfc" }
-            }
+                : { background: "var(--fs-chip)", color: "#7c5cfc" }),
+            }}
           >
             {t}
           </button>
@@ -105,11 +106,16 @@ export default function ExploreScreen({ onVideoPress }: Props) {
           {CATEGORIES.map((cat) => (
             <button
               key={cat.label}
-              className="flex flex-col items-center justify-center gap-1.5 py-4 rounded-2xl transition-all fs-press"
-              style={{ background: `${cat.color}15` }}
+              className="flex flex-col items-center justify-center gap-1.5 px-2 rounded-2xl transition-colors"
+              style={{ background: `${cat.color}15`, minHeight: 92 }}
             >
-              <span className="text-2xl">{cat.emoji}</span>
-              <span className="text-xs font-semibold" style={{ color: cat.color }}>{cat.label}</span>
+              <span className="text-2xl leading-none">{cat.emoji}</span>
+              <span
+                className="text-xs font-semibold text-center leading-tight"
+                style={{ color: cat.color }}
+              >
+                {cat.label}
+              </span>
             </button>
           ))}
         </div>
