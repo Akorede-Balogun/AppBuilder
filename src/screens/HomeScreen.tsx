@@ -170,7 +170,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
               key={c}
               onClick={() => setActiveCategory(c)}
               aria-current={active ? "page" : undefined}
-              className="relative flex-shrink-0 rounded-full text-sm font-semibold whitespace-nowrap transition-colors fs-press flex items-center justify-center"
+              className="relative flex-shrink-0 rounded-full text-sm font-semibold whitespace-nowrap transition-colors flex items-center justify-center"
               style={{
                 width: 132,
                 height: 46,
