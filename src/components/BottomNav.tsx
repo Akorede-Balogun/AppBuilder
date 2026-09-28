@@ -13,7 +13,7 @@ export default function BottomNav({ activeTab, onTabPress, onCreatePress }: Prop
   return (
     <div
       className="primary-navigation flex-shrink-0 flex items-center justify-around px-2 pb-4 pt-2 border-t"
-      style={{ borderColor: "#e5e7eb", background: "#ffffff" }}
+      style={{ borderColor: "var(--fs-border)", background: "var(--fs-nav-bg)" }}
     >
       <div className="desktop-brand">
         <div className="desktop-brand-mark">

@@ -96,16 +96,16 @@ export default function HomeScreen({ onVideoPress }: Props) {
     setSaved((prev) => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; });
 
   return (
-    <div className="home-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="home-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 pt-5">
+      <div className="flex items-center justify-between px-5 py-3 pt-5 fs-fade-down">
         <div>
-          <p className="text-xs text-gray-400 font-medium">Good morning</p>
-          <p className="text-lg font-bold text-gray-900">James <span>👋</span></p>
+          <p className="text-xs font-medium" style={{ color: "var(--fs-text-3)" }}>Good morning</p>
+          <p className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>James <span>👋</span></p>
         </div>
         <div className="flex items-center gap-3">
-          <button className="relative p-2">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round">
+          <button className="relative p-2 fs-press">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--fs-text-2)" strokeWidth="2" strokeLinecap="round">
               <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
             </svg>
             <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full" style={{ background: "#7c5cfc" }} />
@@ -115,16 +115,16 @@ export default function HomeScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Category tabs */}
-      <div className="flex gap-2 px-5 pb-3 overflow-x-auto scrollbar-hide">
+      <div className="flex gap-2 px-5 pb-3 overflow-x-auto scrollbar-hide fs-stagger">
         {CATEGORIES.map((c) => (
           <button
             key={c}
             onClick={() => setActiveCategory(c)}
-            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all"
+            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all fs-press"
             style={
               activeCategory === c
                 ? { background: "#7c5cfc", color: "#fff" }
-                : { background: "#f3f0ff", color: "#7c5cfc" }
+                : { background: "var(--fs-chip)", color: "#7c5cfc" }
             }
           >
             {c}
@@ -136,7 +136,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
       <div className="featured-wrap px-5 mb-5">
         <button
           onClick={onVideoPress}
-          className="featured-card relative w-full rounded-2xl overflow-hidden"
+          className="featured-card relative w-full rounded-2xl overflow-hidden fs-scale-in fs-press"
           style={{ aspectRatio: "16/9" }}
         >
           <img src={FEATURED.img} alt={FEATURED.title} className="w-full h-full object-cover" />
@@ -154,7 +154,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Recommended for you */}
       <SectionHeader title="Recommended for you" />
-      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide">
+      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide fs-stagger">
         {VIDEOS.slice(0, 4).map((v, i) => (
           <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
         ))}
@@ -162,7 +162,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Trending */}
       <SectionHeader title="Trending Now 🔥" />
-      <div className="trending-grid flex flex-col gap-3 px-5 pb-4">
+      <div className="trending-grid flex flex-col gap-3 px-5 pb-4 fs-stagger">
         {VIDEOS.slice(1, 4).map((v, i) => (
           <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
         ))}
@@ -170,7 +170,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Live Now */}
       <SectionHeader title="Live Now 🔴" />
-      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide">
+      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide fs-stagger">
         {VIDEOS.filter((v) => v.live || true).slice(0, 3).map((v, i) => (
           <LiveCard key={i} video={v} onPress={onVideoPress} />
         ))}
@@ -178,7 +178,7 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
       {/* Section: Recommended Creators */}
       <SectionHeader title="Recommended Creators" />
-      <div className="video-rail flex gap-3 px-5 pb-6 overflow-x-auto scrollbar-hide">
+      <div className="video-rail flex gap-3 px-5 pb-6 overflow-x-auto scrollbar-hide fs-stagger">
         {CREATORS.map((c, i) => (
           <CreatorCard key={i} creator={c} />
         ))}
@@ -189,9 +189,9 @@ export default function HomeScreen({ onVideoPress }: Props) {
 
 function SectionHeader({ title }: { title: string }) {
   return (
-    <div className="flex items-center justify-between px-5 mb-3">
-      <p className="font-bold text-gray-900 text-base">{title}</p>
-      <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
+    <div className="flex items-center justify-between px-5 mb-3 fs-fade-up">
+      <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>{title}</p>
+      <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
     </div>
   );
 }
@@ -201,7 +201,7 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
   liked: boolean; saved: boolean; onLike: () => void; onSave: () => void;
 }) {
   return (
-    <div className="horizontal-video-card flex-shrink-0 rounded-2xl overflow-hidden shadow-sm border" style={{ width: 200, borderColor: "#f0eeff" }}>
+    <div className="horizontal-video-card flex-shrink-0 rounded-2xl overflow-hidden shadow-sm border fs-press" style={{ width: 200, borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
       <button onClick={onPress} className="relative w-full" style={{ aspectRatio: "16/9", display: "block" }}>
         <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
         {video.live && (
@@ -213,12 +213,12 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
         <div className="flex items-start gap-2">
           <AvatarCircle label={video.avatar} size={28} />
           <div className="flex-1 min-w-0">
-            <p className="text-xs font-semibold text-gray-900 leading-snug line-clamp-2">{video.title}</p>
-            <p className="text-[10px] text-gray-400 mt-0.5 truncate">{video.creator}</p>
-            <p className="text-[10px] text-gray-400">{video.views} views · {video.date}</p>
+            <p className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
+            <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--fs-text-3)" }}>{video.creator}</p>
+            <p className="text-[10px]" style={{ color: "var(--fs-text-3)" }}>{video.views} views · {video.date}</p>
           </div>
         </div>
-        <div className="flex items-center gap-3 mt-2 pt-2 border-t" style={{ borderColor: "#f3f0ff" }}>
+        <div className="flex items-center gap-3 mt-2 pt-2 border-t" style={{ borderColor: "var(--fs-border-soft)" }}>
           <ActionBtn icon={liked ? "❤️" : "🤍"} onPress={onLike} active={liked} />
           <ActionBtn icon="💬" onPress={() => {}} active={false} />
           <ActionBtn icon={saved ? "🔖" : "🏷️"} onPress={onSave} active={saved} />
@@ -231,16 +231,16 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
 
 function ListVideoCard({ video, onPress, index }: { video: typeof VIDEOS[0]; onPress: () => void; index: number }) {
   return (
-    <button onClick={onPress} className="flex items-start gap-3 w-full text-left">
-      <span className="text-2xl font-black mt-1" style={{ color: "#e5e7eb", minWidth: 28, textAlign: "right" }}>{index}</span>
+    <button onClick={onPress} className="flex items-start gap-3 w-full text-left fs-press">
+      <span className="text-2xl font-black mt-1" style={{ color: "var(--fs-border)", minWidth: 28, textAlign: "right" }}>{index}</span>
       <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 110, height: 62 }}>
         <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
         <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-semibold px-1 py-0.5 rounded">{video.duration}</span>
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{video.title}</p>
-        <p className="text-xs text-gray-400 mt-0.5">{video.creator}</p>
-        <p className="text-xs text-gray-400">{video.views} views · {video.date}</p>
+        <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
+        <p className="text-xs mt-0.5" style={{ color: "var(--fs-text-3)" }}>{video.creator}</p>
+        <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{video.views} views · {video.date}</p>
       </div>
     </button>
   );
@@ -248,7 +248,7 @@ function ListVideoCard({ video, onPress, index }: { video: typeof VIDEOS[0]; onP
 
 function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
   return (
-    <button onClick={onPress} className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm" style={{ width: 160 }}>
+    <button onClick={onPress} className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm fs-press" style={{ width: 160 }}>
       <div className="relative" style={{ aspectRatio: "16/9" }}>
         <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
         <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)" }} />
@@ -268,18 +268,18 @@ function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => 
 function CreatorCard({ creator }: { creator: typeof CREATORS[0] }) {
   const [following, setFollowing] = useState(false);
   return (
-    <div className="flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-2xl border" style={{ width: 120, borderColor: "#f0eeff" }}>
+    <div className="flex-shrink-0 flex flex-col items-center gap-2 p-4 rounded-2xl border" style={{ width: 120, borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
       <div className="w-14 h-14 rounded-full flex items-center justify-center text-white text-lg font-bold" style={{ background: creator.color }}>
         {creator.avatar}
       </div>
       <div className="text-center">
-        <p className="text-xs font-semibold text-gray-900 leading-tight">{creator.name}</p>
-        <p className="text-[10px] text-gray-400 mt-0.5">{creator.sub}</p>
+        <p className="text-xs font-semibold leading-tight" style={{ color: "var(--fs-text)" }}>{creator.name}</p>
+        <p className="text-[10px] mt-0.5" style={{ color: "var(--fs-text-3)" }}>{creator.sub}</p>
       </div>
       <button
         onClick={() => setFollowing(!following)}
-        className="text-xs font-semibold px-3 py-1 rounded-full transition-all"
-        style={following ? { background: "#f3f0ff", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
+        className="text-xs font-semibold px-3 py-1 rounded-full transition-all fs-press"
+        style={following ? { background: "var(--fs-chip)", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
       >
         {following ? "Following" : "Follow"}
       </button>

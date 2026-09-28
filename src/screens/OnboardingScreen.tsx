@@ -11,10 +11,12 @@ const interests = [
 ];
 
 type Step = "splash" | "welcome" | "signup" | "interests";
+const STEP_ORDER: Step[] = ["splash", "welcome", "signup", "interests"];
 
 export default function OnboardingScreen({ onComplete }: Props) {
   const [step, setStep] = useState<Step>("splash");
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [showPw, setShowPw] = useState(false);
 
   const toggleInterest = (i: string) => {
     setSelected((prev) => {
@@ -24,32 +26,43 @@ export default function OnboardingScreen({ onComplete }: Props) {
     });
   };
 
+  const stepIndex = STEP_ORDER.indexOf(step);
+
   if (step === "splash") {
     return (
-      <div className="relative flex flex-col items-center justify-end h-full pb-12 text-white"
+      <div
+        key="splash"
+        className="relative flex flex-col items-center justify-end h-full pb-12 text-white overflow-hidden"
         style={{
-          background: "linear-gradient(to bottom, rgba(10,8,20,0.2) 0%, rgba(10,8,20,0.7) 60%, rgba(10,8,20,0.95) 100%)",
-        }}>
+          background:
+            "linear-gradient(to bottom, rgba(10,8,20,0.2) 0%, rgba(10,8,20,0.7) 60%, rgba(10,8,20,0.95) 100%)",
+        }}
+      >
         <img
           src="https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=800&h=1000&fit=crop&auto=format"
-          alt="Cross on mountain at golden hour"
-          className="absolute inset-0 w-full h-full object-cover -z-10"
+          alt="Cross on a mountain at golden hour"
+          className="absolute inset-0 w-full h-full object-cover -z-10 fs-fade-in"
+          style={{ animationDuration: "1.4s" }}
         />
-        <div className="flex flex-col items-center gap-6 px-8">
-          <FaithStreamLogo size="lg" light />
-          <p className="text-base font-light text-white/80 text-center tracking-wide">
+        <div className="flex flex-col items-center gap-6 px-8 w-full">
+          <div className="fs-scale-in">
+            <div className="fs-float">
+              <FaithStreamLogo size="lg" light />
+            </div>
+          </div>
+          <p className="text-base font-light text-white/80 text-center tracking-wide fs-fade-up fs-delay-2">
             Built for believers. Powered by faith.
           </p>
           <button
             onClick={() => setStep("welcome")}
-            className="w-full py-4 rounded-2xl font-semibold text-base transition-all active:scale-95"
+            className="w-full py-4 rounded-2xl font-semibold text-base fs-press fs-fade-up fs-delay-3 fs-pulse-glow"
             style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
           >
             Get Started
           </button>
           <button
             onClick={onComplete}
-            className="text-white/70 font-medium text-sm"
+            className="text-white/70 font-medium text-sm fs-press fs-fade-up fs-delay-4"
           >
             Sign In
           </button>
@@ -58,54 +71,62 @@ export default function OnboardingScreen({ onComplete }: Props) {
     );
   }
 
+  const shell = "flex flex-col h-full px-6 overflow-y-auto scrollbar-hide";
+  const shellStyle = { background: "var(--fs-bg)", color: "var(--fs-text)" } as const;
+
   if (step === "welcome") {
     return (
-      <div className="flex flex-col h-full bg-white px-6 pt-8 pb-6 overflow-y-auto scrollbar-hide">
-        <div className="flex justify-center mb-8">
+      <div key="welcome" className={`${shell} pt-8 pb-6`} style={shellStyle}>
+        <StepProgress index={stepIndex} />
+        <div className="flex justify-center mb-8 fs-scale-in">
           <FaithStreamLogo size="md" />
         </div>
 
         <div className="flex-1 flex flex-col justify-center gap-6">
-          <div>
-            <h1 className="text-3xl font-bold text-gray-900 leading-tight mb-3">
+          <div className="fs-fade-down">
+            <h1 className="text-3xl font-bold leading-tight mb-3" style={{ color: "var(--fs-text)" }}>
               Welcome to<br />
               <span style={{ color: "#7c5cfc" }}>FaithStream</span>
             </h1>
-            <p className="text-gray-500 text-base leading-relaxed">
+            <p className="text-base leading-relaxed" style={{ color: "var(--fs-text-2)" }}>
               A place to watch, share, connect and grow in faith together.
             </p>
           </div>
 
-          <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-4 fs-stagger">
             {[
               { icon: "▶", label: "Watch", desc: "Sermons, worship, teachings, podcasts & more." },
               { icon: "💬", label: "Connect", desc: "Chat with believers, join groups and grow together." },
               { icon: "🤝", label: "Collaborate", desc: "Churches & ministries working together to impact the world." },
               { icon: "✚", label: "Create", desc: "Upload, share and inspire through your content." },
             ].map((f) => (
-              <div key={f.label} className="flex items-start gap-4 p-4 rounded-2xl" style={{ background: "#f8f7ff" }}>
+              <div
+                key={f.label}
+                className="flex items-start gap-4 p-4 rounded-2xl fs-press"
+                style={{ background: "var(--fs-surface)", border: "1px solid var(--fs-border-soft)" }}
+              >
                 <span className="text-2xl mt-0.5">{f.icon}</span>
                 <div>
-                  <p className="font-semibold text-gray-900 text-sm">{f.label}</p>
-                  <p className="text-gray-500 text-xs mt-0.5">{f.desc}</p>
+                  <p className="font-semibold text-sm" style={{ color: "var(--fs-text)" }}>{f.label}</p>
+                  <p className="text-xs mt-0.5" style={{ color: "var(--fs-text-2)" }}>{f.desc}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-4">
+        <div className="flex flex-col gap-3 pt-6 fs-fade-up fs-delay-4">
           <button
             onClick={() => setStep("signup")}
-            className="w-full py-4 rounded-2xl font-semibold text-white text-base"
+            className="w-full py-4 rounded-2xl font-semibold text-white text-base fs-press"
             style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
           >
             Get Started
           </button>
           <button
             onClick={onComplete}
-            className="w-full py-4 rounded-2xl font-semibold text-base border-2"
-            style={{ color: "#7c5cfc", borderColor: "#7c5cfc" }}
+            className="w-full py-4 rounded-2xl font-semibold text-base border-2 fs-press"
+            style={{ color: "#7c5cfc", borderColor: "#7c5cfc", background: "transparent" }}
           >
             Sign In
           </button>
@@ -115,44 +136,89 @@ export default function OnboardingScreen({ onComplete }: Props) {
   }
 
   if (step === "signup") {
+    const fields = [
+      { label: "Full Name", placeholder: "James Peterson", type: "text" },
+      { label: "Email", placeholder: "james@example.com", type: "email" },
+      { label: "Password", placeholder: "••••••••", type: "password" },
+      { label: "Confirm Password", placeholder: "••••••••", type: "password" },
+    ];
     return (
-      <div className="flex flex-col h-full bg-white px-6 pt-6 pb-6 overflow-y-auto scrollbar-hide">
-        <button onClick={() => setStep("welcome")} className="self-start p-1 mb-4">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2.5" strokeLinecap="round">
+      <div key="signup" className={`${shell} pt-6 pb-6 relative`} style={shellStyle}>
+        {/* decorative animated glow */}
+        <div
+          className="fs-float"
+          aria-hidden
+          style={{
+            position: "absolute", top: -60, right: -40, width: 200, height: 200,
+            borderRadius: "50%", filter: "blur(40px)", pointerEvents: "none",
+            background: "radial-gradient(circle, rgba(124,92,252,0.35), transparent 70%)",
+          }}
+        />
+        <StepProgress index={stepIndex} />
+        <button
+          onClick={() => setStep("welcome")}
+          className="self-start p-1 mb-4 fs-press fs-fade-down"
+          aria-label="Back"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
         </button>
 
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">Create Account</h1>
-        <p className="text-gray-500 text-sm mb-6">Join the FaithStream community</p>
-
-        <div className="flex flex-col gap-3 mb-4">
-          {[
-            { label: "Full Name", placeholder: "James Peterson", type: "text" },
-            { label: "Email", placeholder: "james@example.com", type: "email" },
-            { label: "Password", placeholder: "••••••••", type: "password" },
-            { label: "Confirm Password", placeholder: "••••••••", type: "password" },
-          ].map((f) => (
-            <div key={f.label}>
-              <label className="text-xs font-semibold text-gray-600 mb-1 block">{f.label}</label>
-              <input
-                type={f.type}
-                placeholder={f.placeholder}
-                className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
-                style={{ borderColor: "#e5e7eb", background: "#fafafa" }}
-                onFocus={(e) => (e.target.style.borderColor = "#7c5cfc")}
-                onBlur={(e) => (e.target.style.borderColor = "#e5e7eb")}
-              />
-            </div>
-          ))}
+        <div className="fs-fade-down">
+          <h1 className="text-2xl font-bold mb-1" style={{ color: "var(--fs-text)" }}>Create Account</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--fs-text-2)" }}>Join the FaithStream community</p>
         </div>
 
-        <div className="flex flex-col gap-3 mb-4">
-          <SocialButton icon="G" label="Continue with Google" bg="#fff" border="#e5e7eb" textColor="#374151" />
-          <SocialButton icon="🍎" label="Continue with Apple" bg="#000" border="#000" textColor="#fff" />
+        <div className="flex flex-col gap-3 mb-4 fs-stagger">
+          {fields.map((f) => {
+            const isPw = f.type === "password";
+            return (
+              <div key={f.label}>
+                <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>{f.label}</label>
+                <div className="relative">
+                  <input
+                    type={isPw && showPw ? "text" : f.type}
+                    placeholder={f.placeholder}
+                    className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
+                    style={{ borderColor: "var(--fs-border)", background: "var(--fs-input-bg)", color: "var(--fs-text)" }}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#7c5cfc";
+                      e.target.style.boxShadow = "0 0 0 4px rgba(124,92,252,0.14)";
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = "var(--fs-border)";
+                      e.target.style.boxShadow = "none";
+                    }}
+                  />
+                  {isPw && f.label === "Password" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPw((s) => !s)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold fs-press"
+                      style={{ color: "#7c5cfc" }}
+                    >
+                      {showPw ? "Hide" : "Show"}
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
         </div>
 
-        <p className="text-xs text-gray-400 text-center mb-4">
+        <div className="flex items-center gap-3 my-2 fs-fade-in fs-delay-3">
+          <div className="flex-1 h-px" style={{ background: "var(--fs-border)" }} />
+          <span className="text-xs" style={{ color: "var(--fs-text-3)" }}>or</span>
+          <div className="flex-1 h-px" style={{ background: "var(--fs-border)" }} />
+        </div>
+
+        <div className="flex flex-col gap-3 mb-4 fs-fade-up fs-delay-3">
+          <SocialButton icon="G" label="Continue with Google" />
+          <SocialButton icon="" apple label="Continue with Apple" />
+        </div>
+
+        <p className="text-xs text-center mb-4 fs-fade-in fs-delay-4" style={{ color: "var(--fs-text-3)" }}>
           By continuing you agree to our{" "}
           <span style={{ color: "#7c5cfc" }} className="font-medium">Terms of Service</span> and{" "}
           <span style={{ color: "#7c5cfc" }} className="font-medium">Privacy Policy</span>
@@ -160,7 +226,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
         <button
           onClick={() => setStep("interests")}
-          className="w-full py-4 rounded-2xl font-semibold text-white text-base"
+          className="w-full py-4 rounded-2xl font-semibold text-white text-base fs-press fs-fade-up fs-delay-4"
           style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
         >
           Create Account
@@ -170,33 +236,42 @@ export default function OnboardingScreen({ onComplete }: Props) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-white px-6 pt-6 pb-6 overflow-y-auto scrollbar-hide">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold text-gray-900 mb-1">What are you interested in?</h1>
-        <p className="text-gray-500 text-sm">Select topics to personalize your feed</p>
+    <div key="interests" className={`${shell} pt-6 pb-6`} style={shellStyle}>
+      <StepProgress index={stepIndex} />
+      <div className="mb-6 fs-fade-down">
+        <h1 className="text-2xl font-bold mb-1" style={{ color: "var(--fs-text)" }}>What are you interested in?</h1>
+        <p className="text-sm" style={{ color: "var(--fs-text-2)" }}>
+          Select topics to personalize your feed
+          {selected.size > 0 && (
+            <span style={{ color: "#7c5cfc" }} className="font-semibold"> · {selected.size} selected</span>
+          )}
+        </p>
       </div>
 
-      <div className="flex flex-wrap gap-2 flex-1">
-        {interests.map((i) => (
-          <button
-            key={i}
-            onClick={() => toggleInterest(i)}
-            className="px-4 py-2 rounded-full text-sm font-medium transition-all active:scale-95"
-            style={
-              selected.has(i)
-                ? { background: "#7c5cfc", color: "#fff" }
-                : { background: "#f3f0ff", color: "#7c5cfc" }
-            }
-          >
-            {i}
-          </button>
-        ))}
+      <div className="flex flex-wrap gap-2 flex-1 content-start fs-stagger">
+        {interests.map((i) => {
+          const on = selected.has(i);
+          return (
+            <button
+              key={i}
+              onClick={() => toggleInterest(i)}
+              className="px-4 py-2 rounded-full text-sm font-medium fs-press"
+              style={
+                on
+                  ? { background: "#7c5cfc", color: "#fff", boxShadow: "0 6px 18px rgba(124,92,252,0.35)" }
+                  : { background: "var(--fs-chip)", color: "#7c5cfc" }
+              }
+            >
+              {i}
+            </button>
+          );
+        })}
       </div>
 
       <button
         onClick={onComplete}
         disabled={selected.size === 0}
-        className="w-full py-4 rounded-2xl font-semibold text-white text-base mt-6 transition-opacity"
+        className="w-full py-4 rounded-2xl font-semibold text-white text-base mt-6 transition-all fs-press"
         style={{
           background: "linear-gradient(135deg, #7c5cfc, #5b35d5)",
           opacity: selected.size === 0 ? 0.4 : 1,
@@ -208,6 +283,25 @@ export default function OnboardingScreen({ onComplete }: Props) {
   );
 }
 
+function StepProgress({ index }: { index: number }) {
+  // steps after splash: welcome(1), signup(2), interests(3) → 3 dots
+  const dots = [1, 2, 3];
+  return (
+    <div className="flex items-center gap-1.5 justify-center mb-4 fs-fade-in">
+      {dots.map((d) => (
+        <span
+          key={d}
+          className="h-1.5 rounded-full transition-all duration-300"
+          style={{
+            width: d === index ? 22 : 7,
+            background: d <= index ? "#7c5cfc" : "var(--fs-border)",
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function FaithStreamLogo({ size, light }: { size: "sm" | "md" | "lg"; light?: boolean }) {
   const sz = size === "lg" ? 64 : size === "md" ? 48 : 36;
   const textSz = size === "lg" ? "text-3xl" : size === "md" ? "text-2xl" : "text-xl";
@@ -215,29 +309,37 @@ function FaithStreamLogo({ size, light }: { size: "sm" | "md" | "lg"; light?: bo
     <div className="flex flex-col items-center gap-2">
       <div
         className="flex items-center justify-center rounded-2xl"
-        style={{ width: sz, height: sz, background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
+        style={{ width: sz, height: sz, background: "linear-gradient(135deg, #7c5cfc, #5b35d5)", boxShadow: "0 12px 30px rgba(124,92,252,0.4)" }}
       >
         <svg width={sz * 0.55} height={sz * 0.55} viewBox="0 0 24 24" fill="none">
           <line x1="12" y1="2" x2="12" y2="22" stroke="white" strokeWidth="3" strokeLinecap="round" />
           <line x1="4" y1="8" x2="20" y2="8" stroke="white" strokeWidth="3" strokeLinecap="round" />
         </svg>
       </div>
-      <span className={`${textSz} font-bold ${light ? "text-white" : "text-gray-900"}`}>
+      <span className={`${textSz} font-bold`} style={{ color: light ? "#fff" : "var(--fs-text)" }}>
         Faith<span style={{ color: light ? "#f5c518" : "#7c5cfc" }}>Stream</span>
       </span>
     </div>
   );
 }
 
-function SocialButton({ icon, label, bg, border, textColor }: {
-  icon: string; label: string; bg: string; border: string; textColor: string;
-}) {
+function SocialButton({ icon, label, apple }: { icon: string; label: string; apple?: boolean }) {
   return (
     <button
-      className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border font-medium text-sm transition-all active:scale-95"
-      style={{ background: bg, borderColor: border, color: textColor }}
+      className="w-full flex items-center justify-center gap-3 py-3 rounded-xl border font-medium text-sm fs-press"
+      style={{
+        background: apple ? "#000" : "var(--fs-card)",
+        borderColor: apple ? "#000" : "var(--fs-border)",
+        color: apple ? "#fff" : "var(--fs-text)",
+      }}
     >
-      <span className="font-bold">{icon}</span>
+      {apple ? (
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="#fff">
+          <path d="M16.4 12.9c0-2.3 1.9-3.4 2-3.5-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.1-2.8.8-3.5.8s-1.8-.8-3-.8c-1.5 0-3 .9-3.8 2.3-1.6 2.8-.4 7 1.2 9.2.8 1.1 1.7 2.4 2.9 2.3 1.2-.1 1.6-.7 3-.7s1.8.7 3 .7 2-1.1 2.8-2.2c.9-1.3 1.2-2.5 1.3-2.6-.1 0-2.5-1-2.5-3.9zM14.3 5.4c.6-.8 1.1-1.9 1-3-.9 0-2.1.6-2.8 1.4-.6.7-1.1 1.8-1 2.9 1 .1 2.1-.5 2.8-1.3z" />
+        </svg>
+      ) : (
+        <span className="font-bold">{icon}</span>
+      )}
       {label}
     </button>
   );

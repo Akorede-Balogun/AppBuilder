@@ -68,7 +68,7 @@ export default function VideoScreen({ onBack }: Props) {
     <div className="video-screen flex flex-col h-full overflow-y-auto scrollbar-hide" style={{ background: "#0a0814" }}>
       {/* Video area */}
       <div
-        className="video-stage relative flex-shrink-0"
+        className="video-stage fs-fade-in relative flex-shrink-0"
         style={{ background: "#000", aspectRatio: "16/9" }}
         onClick={togglePlayback}
       >
@@ -143,14 +143,14 @@ export default function VideoScreen({ onBack }: Props) {
       </div>
 
       {/* Content area */}
-      <div className="video-details flex-1 rounded-t-3xl -mt-4 overflow-y-auto scrollbar-hide" style={{ background: "#fff" }}>
-        <div className="video-details-inner px-5 pt-5">
+      <div className="video-details flex-1 rounded-t-3xl -mt-4 overflow-y-auto scrollbar-hide" style={{ background: "var(--fs-card)", color: "var(--fs-text)" }}>
+        <div className="video-details-inner px-5 pt-5 pb-6">
           {/* Title */}
-          <h2 className="text-lg font-bold text-gray-900 leading-snug mb-1">The Power of Prayer</h2>
-          <p className="text-sm text-gray-400 mb-4">25,360 views · 2 days ago</p>
+          <h2 className="fs-fade-up text-lg font-bold leading-snug mb-1" style={{ color: "var(--fs-text)" }}>The Power of Prayer</h2>
+          <p className="fs-fade-up text-sm mb-4" style={{ color: "var(--fs-text-3)" }}>25,360 views · 2 days ago</p>
 
           {/* Action bar */}
-          <div className="flex items-center justify-between pb-4 border-b mb-4" style={{ borderColor: "#f3f0ff" }}>
+          <div className="fs-fade-up flex items-center justify-between pb-4 border-b mb-4" style={{ borderColor: "var(--fs-border-soft)" }}>
             {[
               { label: "Like", icon: liked ? "❤️" : "🤍", onPress: () => setLiked(!liked), active: liked },
               { label: "Dislike", icon: "👎", onPress: () => {}, active: false },
@@ -158,24 +158,24 @@ export default function VideoScreen({ onBack }: Props) {
               { label: "Share", icon: "↗", onPress: () => {}, active: false },
               { label: "Save", icon: saved ? "🔖" : "🏷️", onPress: () => setSaved(!saved), active: saved },
             ].map((a) => (
-              <button key={a.label} onClick={a.onPress} className="flex flex-col items-center gap-1">
+              <button key={a.label} onClick={a.onPress} className="fs-press flex flex-col items-center gap-1">
                 <span className="text-xl">{a.icon}</span>
-                <span className="text-[10px] font-medium text-gray-400">{a.label}</span>
+                <span className="text-[10px] font-medium" style={{ color: "var(--fs-text-3)" }}>{a.label}</span>
               </button>
             ))}
           </div>
 
           {/* Creator */}
-          <div className="flex items-center gap-3 mb-4">
+          <div className="fs-fade-up flex items-center gap-3 mb-4">
             <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold" style={{ background: "#7c5cfc" }}>GC</div>
             <div className="flex-1">
-              <p className="font-semibold text-gray-900 text-sm">Grace Community Church</p>
-              <p className="text-xs text-gray-400">128K subscribers</p>
+              <p className="font-semibold text-sm" style={{ color: "var(--fs-text)" }}>Grace Community Church</p>
+              <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>128K subscribers</p>
             </div>
             <button
               onClick={() => setSubscribed(!subscribed)}
-              className="px-4 py-2 rounded-full text-sm font-semibold transition-all"
-              style={subscribed ? { background: "#f3f0ff", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
+              className="fs-press px-4 py-2 rounded-full text-sm font-semibold transition-all"
+              style={subscribed ? { background: "var(--fs-chip)", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
             >
               {subscribed ? "Following" : "Follow"}
             </button>
@@ -183,11 +183,11 @@ export default function VideoScreen({ onBack }: Props) {
 
           {/* Description */}
           <button
-            className="w-full text-left p-4 rounded-2xl mb-4"
-            style={{ background: "#f8f7ff" }}
+            className="fs-fade-up fs-press w-full text-left p-4 rounded-2xl mb-4"
+            style={{ background: "var(--fs-surface)" }}
             onClick={() => setShowDescription(!showDescription)}
           >
-            <p className="text-sm text-gray-700 leading-relaxed" style={{ display: showDescription ? "block" : "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
+            <p className="text-sm leading-relaxed" style={{ color: "var(--fs-text-2)", display: showDescription ? "block" : "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>
               Prayer changes everything. Join us as we learn how to build a deeper prayer life and see God move in amazing ways. In this powerful message, Pastor Michael Smith walks us through the principles of effective prayer from Matthew 6 and James 5. Don't miss this life-changing series.
             </p>
             <span className="text-xs font-semibold mt-1 block" style={{ color: "#7c5cfc" }}>
@@ -196,11 +196,11 @@ export default function VideoScreen({ onBack }: Props) {
           </button>
 
           {/* Bible references */}
-          <div className="mb-5">
-            <p className="font-semibold text-gray-900 text-sm mb-2">Bible References</p>
+          <div className="fs-fade-up mb-5">
+            <p className="font-semibold text-sm mb-2" style={{ color: "var(--fs-text)" }}>Bible References</p>
             <div className="flex flex-wrap gap-2">
               {BIBLE_REFS.map((ref) => (
-                <span key={ref} className="px-3 py-1.5 rounded-full text-xs font-semibold" style={{ background: "#f3f0ff", color: "#7c5cfc" }}>
+                <span key={ref} className="px-3 py-1.5 rounded-full text-xs font-semibold" style={{ background: "var(--fs-chip)", color: "#7c5cfc" }}>
                   {ref}
                 </span>
               ))}
@@ -208,8 +208,8 @@ export default function VideoScreen({ onBack }: Props) {
           </div>
 
           {/* Comments */}
-          <div className="mb-4">
-            <p className="font-semibold text-gray-900 text-sm mb-3">Comments <span className="text-gray-400 font-normal">146</span></p>
+          <div className="fs-fade-up mb-4">
+            <p className="font-semibold text-sm mb-3" style={{ color: "var(--fs-text)" }}>Comments <span className="font-normal" style={{ color: "var(--fs-text-3)" }}>146</span></p>
             <div className="flex gap-3 mb-4">
               <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: "#7c5cfc" }}>J</div>
               <div className="flex-1 relative">
@@ -221,37 +221,39 @@ export default function VideoScreen({ onBack }: Props) {
                   }}
                   placeholder="Add a comment…"
                   className="w-full pl-4 pr-10 py-2.5 rounded-xl border text-sm outline-none"
-                  style={{ borderColor: "#e5e7eb", background: "#fafafa" }}
+                  style={{ borderColor: "var(--fs-border)", background: "var(--fs-input-bg)", color: "var(--fs-text)" }}
                 />
                 {commentText && (
-                  <button onClick={submitComment} aria-label="Post comment" className="absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#7c5cfc" }}>
+                  <button onClick={submitComment} aria-label="Post comment" className="fs-press absolute right-3 top-1/2 -translate-y-1/2" style={{ color: "#7c5cfc" }}>
                     <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
                   </button>
                 )}
               </div>
             </div>
-            {comments.map((c, i) => (
-              <div key={i} className="flex gap-3 mb-3">
-                <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: ["#7c5cfc", "#10b981", "#f97316"][i % 3] }}>{c.avatar}</div>
-                <div className="flex-1">
-                  <div className="flex items-baseline gap-2">
-                    <p className="text-xs font-semibold text-gray-900">{c.name}</p>
-                    <p className="text-[10px] text-gray-400">{c.time}</p>
-                  </div>
-                  <p className="text-sm text-gray-700 mt-0.5">{c.text}</p>
-                  <div className="flex gap-4 mt-1.5">
-                    <button className="text-[11px] text-gray-400 font-medium">👍</button>
-                    <button className="text-[11px] text-gray-400 font-medium">Reply</button>
+            <div className="fs-stagger">
+              {comments.map((c, i) => (
+                <div key={i} className="flex gap-3 mb-3">
+                  <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: ["#7c5cfc", "#10b981", "#f97316"][i % 3] }}>{c.avatar}</div>
+                  <div className="flex-1">
+                    <div className="flex items-baseline gap-2">
+                      <p className="text-xs font-semibold" style={{ color: "var(--fs-text)" }}>{c.name}</p>
+                      <p className="text-[10px]" style={{ color: "var(--fs-text-3)" }}>{c.time}</p>
+                    </div>
+                    <p className="text-sm mt-0.5" style={{ color: "var(--fs-text-2)" }}>{c.text}</p>
+                    <div className="flex gap-4 mt-1.5">
+                      <button className="fs-press text-[11px] font-medium" style={{ color: "var(--fs-text-3)" }}>👍</button>
+                      <button className="fs-press text-[11px] font-medium" style={{ color: "var(--fs-text-3)" }}>Reply</button>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
+              ))}
+            </div>
           </div>
 
           {/* Related */}
-          <div className="mb-6">
-            <p className="font-semibold text-gray-900 text-base mb-3">Related Videos</p>
-            <div className="flex flex-col gap-3">
+          <div className="fs-fade-up mb-6">
+            <p className="font-semibold text-base mb-3" style={{ color: "var(--fs-text)" }}>Related Videos</p>
+            <div className="fs-stagger flex flex-col gap-3">
               {RELATED.map((v, i) => (
                 <div key={i} className="flex gap-3 items-start">
                   <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
@@ -259,9 +261,9 @@ export default function VideoScreen({ onBack }: Props) {
                     <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-semibold px-1 py-0.5 rounded">{v.duration}</span>
                   </div>
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-gray-900 leading-snug line-clamp-2">{v.title}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{v.creator}</p>
-                    <p className="text-xs text-gray-400">{v.views} views</p>
+                    <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{v.title}</p>
+                    <p className="text-xs mt-0.5" style={{ color: "var(--fs-text-3)" }}>{v.creator}</p>
+                    <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{v.views} views</p>
                   </div>
                 </div>
               ))}

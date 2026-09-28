@@ -39,13 +39,13 @@ export default function ExploreScreen({ onVideoPress }: Props) {
   const [searchFocused, setSearchFocused] = useState(false);
 
   return (
-    <div className="explore-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="explore-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="px-5 pt-5 pb-3">
+      <div className="px-5 pt-5 pb-3 fs-fade-down">
         <div className="flex items-center justify-between mb-4">
-          <h1 className="text-2xl font-bold text-gray-900">Explore</h1>
-          <button className="p-2">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round">
+          <h1 className="text-2xl font-bold" style={{ color: "var(--fs-text)" }}>Explore</h1>
+          <button className="p-2 fs-press">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--fs-text-2)" strokeWidth="2" strokeLinecap="round">
               <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" />
             </svg>
           </button>
@@ -53,7 +53,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
 
         {/* Search bar */}
         <div className="relative flex items-center">
-          <svg className="absolute left-4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round">
+          <svg className="absolute left-4" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--fs-text-3)" strokeWidth="2" strokeLinecap="round">
             <circle cx="11" cy="11" r="8" />
             <line x1="21" y1="21" x2="16.65" y2="16.65" />
           </svg>
@@ -65,14 +65,14 @@ export default function ExploreScreen({ onVideoPress }: Props) {
             placeholder="Search videos, churches, creators…"
             className="w-full pl-11 pr-4 py-3 rounded-2xl text-sm outline-none transition-all"
             style={{
-              background: "#f5f3ff",
-              color: "#0f0e1a",
-              border: `2px solid ${searchFocused ? "#7c5cfc" : "transparent"}`,
+              background: "var(--fs-input-bg)",
+              color: "var(--fs-text)",
+              border: `2px solid ${searchFocused ? "#7c5cfc" : "var(--fs-border)"}`,
             }}
           />
           {searchValue && (
-            <button onClick={() => setSearchValue("")} className="absolute right-4">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2.5" strokeLinecap="round">
+            <button onClick={() => setSearchValue("")} className="absolute right-4 fs-press">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--fs-text-3)" strokeWidth="2.5" strokeLinecap="round">
                 <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
               </svg>
             </button>
@@ -81,16 +81,16 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide">
+      <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide fs-fade-in">
         {FILTER_TABS.map((t) => (
           <button
             key={t}
             onClick={() => setActiveTab(t)}
-            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all"
+            className="flex-shrink-0 px-4 py-1.5 rounded-full text-sm font-medium transition-all fs-press"
             style={
               activeTab === t
                 ? { background: "#7c5cfc", color: "#fff" }
-                : { background: "#f3f0ff", color: "#7c5cfc" }
+                : { background: "var(--fs-chip)", color: "#7c5cfc" }
             }
           >
             {t}
@@ -100,12 +100,12 @@ export default function ExploreScreen({ onVideoPress }: Props) {
 
       {/* Categories grid */}
       <div className="px-5 mb-5">
-        <p className="font-bold text-gray-900 text-base mb-3">Browse by Category</p>
-        <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5">
+        <p className="font-bold text-base mb-3" style={{ color: "var(--fs-text)" }}>Browse by Category</p>
+        <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5 fs-stagger">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.label}
-              className="flex flex-col items-center justify-center gap-1.5 py-4 rounded-2xl transition-all active:scale-95"
+              className="flex flex-col items-center justify-center gap-1.5 py-4 rounded-2xl transition-all fs-press"
               style={{ background: `${cat.color}15` }}
             >
               <span className="text-2xl">{cat.emoji}</span>
@@ -116,26 +116,26 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Trending Now */}
-      <div className="px-5 mb-5">
+      <div className="px-5 mb-5 fs-fade-up">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-bold text-gray-900 text-base">Trending Now 🔥</p>
-          <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
+          <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>Trending Now 🔥</p>
+          <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 fs-stagger">
           {TRENDING.map((v, i) => (
             <button
               key={i}
               onClick={onVideoPress}
-              className="flex gap-3 items-start text-left"
+              className="flex gap-3 items-start text-left fs-press"
             >
               <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
                 <img src={v.img} alt={v.title} className="w-full h-full object-cover" />
                 <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">{v.duration}</span>
               </div>
               <div className="flex-1">
-                <p className="text-sm font-semibold text-gray-900 leading-snug">{v.title}</p>
-                <p className="text-xs text-gray-400 mt-1">{v.creator}</p>
-                <p className="text-xs text-gray-400">{v.views} views</p>
+                <p className="text-sm font-semibold leading-snug" style={{ color: "var(--fs-text)" }}>{v.title}</p>
+                <p className="text-xs mt-1" style={{ color: "var(--fs-text-3)" }}>{v.creator}</p>
+                <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{v.views} views</p>
               </div>
             </button>
           ))}
@@ -143,12 +143,12 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Popular Churches */}
-      <div className="px-5 mb-6">
+      <div className="px-5 mb-6 fs-fade-up">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-bold text-gray-900 text-base">Popular Churches</p>
-          <button className="text-xs font-semibold" style={{ color: "#7c5cfc" }}>See all</button>
+          <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>Popular Churches</p>
+          <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 fs-stagger">
           {CHURCHES.map((ch, i) => (
             <ChurchRow key={i} church={ch} />
           ))}
@@ -166,13 +166,13 @@ function ChurchRow({ church }: { church: typeof CHURCHES[0] }) {
         {church.avatar}
       </div>
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold text-gray-900 truncate">{church.name}</p>
-        <p className="text-xs text-gray-400">{church.location} · {church.followers} followers</p>
+        <p className="text-sm font-semibold truncate" style={{ color: "var(--fs-text)" }}>{church.name}</p>
+        <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{church.location} · {church.followers} followers</p>
       </div>
       <button
         onClick={() => setFollowing(!following)}
-        className="text-xs font-semibold px-3 py-1.5 rounded-full flex-shrink-0 transition-all"
-        style={following ? { background: "#f3f0ff", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
+        className="text-xs font-semibold px-3 py-1.5 rounded-full flex-shrink-0 transition-all fs-press"
+        style={following ? { background: "var(--fs-chip)", color: "#7c5cfc" } : { background: "#7c5cfc", color: "#fff" }}
       >
         {following ? "Following" : "Follow"}
       </button>

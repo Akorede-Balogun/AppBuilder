@@ -7,6 +7,7 @@ import ChatScreen from "./screens/ChatScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CreateScreen from "./screens/CreateScreen";
 import BottomNav from "./components/BottomNav";
+import { ThemeProvider, ThemeToggle, useTheme } from "./theme";
 
 export type Screen =
   | "onboarding"
@@ -18,6 +19,15 @@ export type Screen =
   | "create";
 
 export default function App() {
+  return (
+    <ThemeProvider>
+      <AppShell />
+    </ThemeProvider>
+  );
+}
+
+function AppShell() {
+  const { theme } = useTheme();
   const [screen, setScreen] = useState<Screen>("onboarding");
   const [activeTab, setActiveTab] = useState<"home" | "explore" | "chat" | "profile">("home");
 
@@ -36,12 +46,13 @@ export default function App() {
   };
 
   return (
-    <div className="app-canvas">
+    <div className="app-canvas" data-theme={theme}>
       <div className="app-frame">
+        <ThemeToggle />
         {/* Status bar */}
         <div
           className="mobile-status-bar flex-shrink-0 flex items-center justify-between px-6 pt-3 pb-1 text-xs font-semibold"
-          style={{ color: screen === "video" ? "#fff" : "#0f0e1a", background: screen === "video" ? "transparent" : "transparent", position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}
+          style={{ color: screen === "video" ? "#fff" : "var(--fs-text)", background: "transparent", position: "absolute", top: 0, left: 0, right: 0, zIndex: 50 }}
         >
           <span>9:41</span>
           <div className="flex items-center gap-1">

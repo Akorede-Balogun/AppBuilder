@@ -24,12 +24,12 @@ export default function ProfileScreen({ onVideoPress }: Props) {
   }
 
   return (
-    <div className="profile-screen flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
+    <div className="profile-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-5 pb-3">
-        <h1 className="text-xl font-bold text-gray-900">Profile</h1>
-        <button onClick={() => setShowSettings(true)} className="p-2">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2" strokeLinecap="round">
+      <div className="flex items-center justify-between px-5 pt-5 pb-3 fs-fade-down">
+        <h1 className="text-xl font-bold" style={{ color: "var(--fs-text)" }}>Profile</h1>
+        <button onClick={() => setShowSettings(true)} className="p-2 fs-press">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
             <circle cx="12" cy="12" r="3" />
             <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z" />
           </svg>
@@ -38,60 +38,60 @@ export default function ProfileScreen({ onVideoPress }: Props) {
 
       {/* Profile hero */}
       <div className="px-5 pb-5">
-        <div className="flex items-start gap-4 mb-4">
+        <div className="flex items-start gap-4 mb-4 fs-scale-in">
           <div className="relative">
             <div className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}>
               JP
             </div>
-            <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full border-2 border-white flex items-center justify-center" style={{ background: "#22c55e" }}>
+            <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full border-2 flex items-center justify-center" style={{ background: "#22c55e", borderColor: "var(--fs-card)" }}>
               <svg width="10" height="10" viewBox="0 0 24 24" fill="#fff"><path d="M20 6L9 17l-5-5" stroke="#fff" strokeWidth="3" strokeLinecap="round" /></svg>
             </div>
           </div>
           <div className="flex-1">
-            <h2 className="text-lg font-bold text-gray-900">James Peterson</h2>
-            <p className="text-sm text-gray-400">@jamespeterson</p>
-            <p className="text-sm text-gray-600 mt-1 leading-relaxed">
+            <h2 className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>James Peterson</h2>
+            <p className="text-sm" style={{ color: "var(--fs-text-3)" }}>@jamespeterson</p>
+            <p className="text-sm mt-1 leading-relaxed" style={{ color: "var(--fs-text-2)" }}>
               Follower of Christ ✝️ | Worship leader at Grace Community Church
             </p>
           </div>
         </div>
 
         {/* Stats */}
-        <div className="flex gap-6 mb-4">
+        <div className="flex gap-6 mb-4 fs-fade-up">
           {[
             { label: "Following", value: "245" },
             { label: "Followers", value: "1.2K" },
             { label: "Videos", value: "120" },
           ].map((s) => (
             <div key={s.label} className="flex flex-col items-center">
-              <span className="text-lg font-bold text-gray-900">{s.value}</span>
-              <span className="text-xs text-gray-400">{s.label}</span>
+              <span className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>{s.value}</span>
+              <span className="text-xs" style={{ color: "var(--fs-text-3)" }}>{s.label}</span>
             </div>
           ))}
         </div>
 
         {/* Action buttons */}
-        <div className="flex gap-2">
-          <button className="flex-1 py-2.5 rounded-xl border font-semibold text-sm transition-all" style={{ borderColor: "#7c5cfc", color: "#7c5cfc" }}>
+        <div className="flex gap-2 fs-fade-up">
+          <button className="flex-1 py-2.5 rounded-xl border font-semibold text-sm transition-all fs-press" style={{ borderColor: "#7c5cfc", color: "#7c5cfc" }}>
             Edit Profile
           </button>
-          <button className="flex-1 py-2.5 rounded-xl border font-semibold text-sm transition-all" style={{ borderColor: "#e5e7eb", color: "#374151" }}>
+          <button className="flex-1 py-2.5 rounded-xl border font-semibold text-sm transition-all fs-press" style={{ borderColor: "var(--fs-border)", color: "var(--fs-text-2)" }}>
             Share Profile
           </button>
         </div>
       </div>
 
       {/* Tabs */}
-      <div className="flex border-b px-5" style={{ borderColor: "#f3f0ff" }}>
+      <div className="flex border-b px-5" style={{ borderColor: "var(--fs-border-soft)" }}>
         {PROFILE_TABS.map((t) => (
           <button
             key={t}
             onClick={() => setActiveTab(t)}
-            className="flex-1 py-3 text-sm font-semibold border-b-2 transition-all"
+            className="flex-1 py-3 text-sm font-semibold border-b-2 transition-all fs-press"
             style={
               activeTab === t
                 ? { borderColor: "#7c5cfc", color: "#7c5cfc" }
-                : { borderColor: "transparent", color: "#9ca3af" }
+                : { borderColor: "transparent", color: "var(--fs-text-3)" }
             }
           >
             {t}
@@ -101,9 +101,9 @@ export default function ProfileScreen({ onVideoPress }: Props) {
 
       {/* Video grid */}
       {activeTab === "Videos" && (
-        <div className="profile-video-grid grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-0.5 flex-1">
+        <div className="profile-video-grid grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-0.5 flex-1 fs-stagger">
           {USER_VIDEOS.map((v, i) => (
-            <button key={i} onClick={onVideoPress} className="relative" style={{ aspectRatio: "9/16" }}>
+            <button key={i} onClick={onVideoPress} className="relative fs-press" style={{ aspectRatio: "9/16" }}>
               <img src={v.img} alt="video" className="w-full h-full object-cover" />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%)" }} />
               <span className="absolute bottom-1.5 left-1.5 text-white text-[10px] font-semibold">{v.views}</span>
@@ -114,7 +114,7 @@ export default function ProfileScreen({ onVideoPress }: Props) {
       )}
 
       {activeTab !== "Videos" && (
-        <div className="flex-1 flex items-center justify-center text-gray-400 text-sm">
+        <div className="flex-1 flex items-center justify-center text-sm fs-fade-in" style={{ color: "var(--fs-text-3)" }}>
           No {activeTab.toLowerCase()} yet
         </div>
       )}
@@ -134,40 +134,40 @@ const SETTINGS_SECTIONS = [
 
 function SettingsView({ onBack }: { onBack: () => void }) {
   return (
-    <div className="flex flex-col h-full bg-white overflow-y-auto scrollbar-hide">
-      <div className="flex items-center gap-3 px-5 pt-5 pb-4">
-        <button onClick={onBack} className="p-1">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#374151" strokeWidth="2.5" strokeLinecap="round">
+    <div className="flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
+      <div className="flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
+        <button onClick={onBack} className="p-1 fs-press">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
             <path d="M19 12H5M12 5l-7 7 7 7" />
           </svg>
         </button>
-        <h1 className="text-xl font-bold text-gray-900">Settings</h1>
+        <h1 className="text-xl font-bold" style={{ color: "var(--fs-text)" }}>Settings</h1>
       </div>
 
-      <div className="px-5">
+      <div className="px-5 fs-stagger">
         {SETTINGS_SECTIONS.map((section) => (
           <div key={section.label} className="mb-5">
             <div className="flex items-center gap-2 mb-2">
               <span className="text-base">{section.icon}</span>
-              <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{section.label}</p>
+              <p className="text-xs font-bold uppercase tracking-wider" style={{ color: "var(--fs-text-3)" }}>{section.label}</p>
             </div>
-            <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "#f3f0ff" }}>
+            <div className="rounded-2xl border overflow-hidden" style={{ borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
               {section.items.map((item, i) => (
                 <div key={item}>
-                  <button className="w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors hover:bg-gray-50">
-                    <span className="text-sm text-gray-700 font-medium">{item}</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2" strokeLinecap="round">
+                  <button className="w-full flex items-center justify-between px-4 py-3.5 text-left transition-colors fs-press">
+                    <span className="text-sm font-medium" style={{ color: "var(--fs-text-2)" }}>{item}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: "var(--fs-text-3)" }}>
                       <polyline points="9,18 15,12 9,6" />
                     </svg>
                   </button>
-                  {i < section.items.length - 1 && <div className="mx-4 h-px" style={{ background: "#f3f0ff" }} />}
+                  {i < section.items.length - 1 && <div className="mx-4 h-px" style={{ background: "var(--fs-border-soft)" }} />}
                 </div>
               ))}
             </div>
           </div>
         ))}
 
-        <button className="w-full py-3.5 mb-6 rounded-2xl font-semibold text-sm" style={{ background: "#fff0f0", color: "#ef4444" }}>
+        <button className="w-full py-3.5 mb-6 rounded-2xl font-semibold text-sm fs-press" style={{ background: "#fff0f0", color: "#ef4444" }}>
           Sign Out
         </button>
       </div>
