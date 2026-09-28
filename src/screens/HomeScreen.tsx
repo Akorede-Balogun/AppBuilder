@@ -86,14 +86,28 @@ const LIVE_NOW = [
   { title: "Youth Night Live", creator: "Hillside Fellowship", views: "934 watching", duration: "LIVE", date: "Now", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format", avatar: "HF", live: true },
 ];
 
-// Category each recommended video belongs to (drives the top section tabs)
-const VIDEO_CATEGORY: Record<string, string> = {
-  "The Power of Prayer": "Sermons",
-  "Worship Playlist 2024": "Music",
-  "Faith Over Fear": "Sermons",
-  "God's Plan for Your Life": "Podcasts",
-  "Sunday Live Service": "Live",
-  "The Good Shepherd": "Sermons",
+type Vid = typeof VIDEOS[0];
+
+// Dedicated content for each section tab so every page lands populated
+const SECTION_VIDEOS: Record<string, Vid[]> = {
+  Sermons: [
+    { title: "The Power of Prayer", creator: "Grace Community Church", views: "87K", duration: "22:10", date: "2d ago", img: "https://images.unsplash.com/photo-1744479534061-436c4f2f2ad0?w=300&h=170&fit=crop&auto=format", avatar: "GC", live: false },
+    { title: "Faith Over Fear", creator: "New Life Ministries", views: "52K", duration: "10:15", date: "3d ago", img: "https://images.unsplash.com/photo-1558518665-aa41dba55e2c?w=300&h=170&fit=crop&auto=format", avatar: "NL", live: false },
+    { title: "The Good Shepherd", creator: "Hillside Fellowship", views: "19K", duration: "31:12", date: "1w ago", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format", avatar: "HF", live: false },
+    { title: "Walking in Grace", creator: "Pastor Michael Smith", views: "64K", duration: "27:40", date: "4d ago", img: "https://images.unsplash.com/photo-1651212332505-300a7539a5cc?w=300&h=170&fit=crop&auto=format", avatar: "PM", live: false },
+  ],
+  Music: [
+    { title: "Worship Playlist 2024", creator: "FaithStream Music", views: "241K", duration: "1:15:30", date: "1w ago", img: "https://images.unsplash.com/photo-1620495137036-fccf4af581bf?w=300&h=170&fit=crop&auto=format", avatar: "FM", live: false },
+    { title: "Hymns of Hope", creator: "Worship Collective", views: "98K", duration: "48:12", date: "2w ago", img: "https://images.unsplash.com/photo-1519892300165-cb5542fb47c7?w=300&h=170&fit=crop&auto=format", avatar: "WC", live: false },
+    { title: "Acoustic Praise Sessions", creator: "FaithStream Music", views: "45K", duration: "33:05", date: "5d ago", img: "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?w=300&h=170&fit=crop&auto=format", avatar: "FM", live: false },
+    { title: "Sunday Choir Live", creator: "Grace Community Church", views: "72K", duration: "52:18", date: "1w ago", img: "https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=300&h=170&fit=crop&auto=format", avatar: "GC", live: false },
+  ],
+  Podcasts: [
+    { title: "God's Plan for Your Life", creator: "12:30 Ministries", views: "33K", duration: "18:20", date: "5d ago", img: "https://images.unsplash.com/photo-1651212332505-300a7539a5cc?w=300&h=170&fit=crop&auto=format", avatar: "12", live: false },
+    { title: "Faith & Culture Talk", creator: "Bible Study Daily", views: "21K", duration: "41:30", date: "3d ago", img: "https://images.unsplash.com/photo-1478737270239-2f02b77fc618?w=300&h=170&fit=crop&auto=format", avatar: "BS", live: false },
+    { title: "Questions of Faith", creator: "New Life Ministries", views: "16K", duration: "38:55", date: "1w ago", img: "https://images.unsplash.com/photo-1590602847861-f357a9332bbc?w=300&h=170&fit=crop&auto=format", avatar: "NL", live: false },
+    { title: "Everyday Discipleship", creator: "Hillside Fellowship", views: "12K", duration: "29:44", date: "2w ago", img: "https://images.unsplash.com/photo-1487180144351-b8472da7d491?w=300&h=170&fit=crop&auto=format", avatar: "HF", live: false },
+  ],
 };
 
 const CREATORS = [
@@ -115,7 +129,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
     setSaved((prev) => { const n = new Set(prev); n.has(i) ? n.delete(i) : n.add(i); return n; });
 
   const firstName = user.name.split(/\s+/)[0] || user.name;
-  const inCategory = VIDEOS.filter((v) => VIDEO_CATEGORY[v.title] === activeCategory);
+  const sectionVideos = SECTION_VIDEOS[activeCategory] ?? [];
 
   return (
     <div className="home-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
@@ -147,27 +161,32 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
         </div>
       </div>
 
-      {/* Section tabs — switch the feed below */}
+      {/* Section tabs — switch the page below. Active tab is clearly highlighted. */}
       <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide">
-        {CATEGORIES.map((c) => (
-          <button
-            key={c}
-            onClick={() => setActiveCategory(c)}
-            className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all fs-press"
-            style={
-              activeCategory === c
-                ? { background: "#7c5cfc", color: "#fff", boxShadow: "0 6px 16px rgba(124,92,252,0.35)" }
-                : { background: "var(--fs-chip)", color: "#7c5cfc" }
-            }
-          >
-            {c}
-          </button>
-        ))}
+        {CATEGORIES.map((c) => {
+          const active = activeCategory === c;
+          return (
+            <button
+              key={c}
+              onClick={() => setActiveCategory(c)}
+              aria-current={active ? "page" : undefined}
+              className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all fs-press flex items-center gap-1.5"
+              style={
+                active
+                  ? { background: "#7c5cfc", color: "#fff", boxShadow: "0 6px 16px rgba(124,92,252,0.4)", transform: "translateY(-1px)" }
+                  : { background: "var(--fs-chip)", color: "#7c5cfc", border: "1px solid var(--fs-border-soft)" }
+              }
+            >
+              {active && <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />}
+              {c}
+            </button>
+          );
+        })}
       </div>
 
       {/* Current section label */}
       <div className="px-5 mb-3 fs-fade-down">
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#7c5cfc" }}>Section</p>
+        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#7c5cfc" }}>You are viewing</p>
         <h2 className="text-xl font-extrabold" style={{ color: "var(--fs-text)" }}>{activeCategory}</h2>
       </div>
 
@@ -249,18 +268,18 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
       ) : activeCategory === "Live" ? (
         <section className="mb-4">
           <SectionHeader title="Live right now 🔴" />
-          <div className="trending-grid grid grid-cols-1 gap-4 px-5 fs-stagger">
+          <div className="grid grid-cols-1 gap-4 px-5 fs-stagger">
             {LIVE_NOW.map((v, i) => (
               <LiveWideCard key={i} video={v} onPress={onVideoPress} />
             ))}
           </div>
         </section>
-      ) : inCategory.length > 0 ? (
+      ) : sectionVideos.length > 0 ? (
         <section className="mb-4">
-          <SectionHeader title={`Top ${activeCategory}`} />
-          <div className="trending-grid flex flex-col gap-4 px-5 fs-stagger">
-            {inCategory.map((v, i) => (
-              <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
+          <SectionHeader title={`Top in ${activeCategory}`} />
+          <div className="grid grid-cols-2 gap-3 px-5 fs-stagger">
+            {sectionVideos.map((v, i) => (
+              <GridVideoCard key={i} video={v} onPress={onVideoPress} />
             ))}
           </div>
         </section>
@@ -353,6 +372,25 @@ function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => 
         <div className="absolute bottom-0 left-0 right-0 p-2 text-white">
           <p className="text-[11px] font-semibold leading-tight line-clamp-1">{video.title}</p>
           <p className="text-[10px] text-white/70">{video.views}</p>
+        </div>
+      </div>
+    </button>
+  );
+}
+
+function GridVideoCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
+  return (
+    <button onClick={onPress} className="rounded-2xl overflow-hidden border text-left fs-press" style={{ borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
+      <div className="relative w-full" style={{ aspectRatio: "16/9" }}>
+        <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
+        <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">{video.duration}</span>
+      </div>
+      <div className="p-2.5 flex items-start gap-2">
+        <AvatarCircle label={video.avatar} size={28} />
+        <div className="flex-1 min-w-0">
+          <p className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
+          <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--fs-text-3)" }}>{video.creator}</p>
+          <p className="text-[10px]" style={{ color: "var(--fs-text-3)" }}>{video.views} views · {video.date}</p>
         </div>
       </div>
     </button>
