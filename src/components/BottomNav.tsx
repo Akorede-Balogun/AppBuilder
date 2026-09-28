@@ -12,8 +12,8 @@ export default function BottomNav({ activeTab, onTabPress, onCreatePress }: Prop
 
   return (
     <div
-      className="primary-navigation flex-shrink-0 flex items-center justify-around px-2 pb-4 pt-2 border-t"
-      style={{ borderColor: "var(--fs-border)", background: "var(--fs-nav-bg)" }}
+      className="primary-navigation flex-shrink-0 flex items-end justify-between px-3 pb-5 pt-3 border-t"
+      style={{ borderColor: "var(--fs-border)", background: "var(--fs-nav-bg)", overflow: "visible" }}
     >
       <div className="desktop-brand">
         <div className="desktop-brand-mark">
@@ -41,15 +41,17 @@ export default function BottomNav({ activeTab, onTabPress, onCreatePress }: Prop
       />
 
       {/* Create FAB */}
-      <button
-        onClick={onCreatePress}
-        className="create-navigation-button flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95"
-      >
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
-          <path d="M12 5v14M5 12h14" />
-        </svg>
-        <span>Create</span>
-      </button>
+      <div className="create-navigation-slot flex-1 flex justify-center">
+        <button
+          onClick={onCreatePress}
+          className="create-navigation-button flex items-center justify-center rounded-full shadow-lg transition-transform active:scale-95"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round">
+            <path d="M12 5v14M5 12h14" />
+          </svg>
+          <span>Create</span>
+        </button>
+      </div>
 
       <TabButton
         label="Chat"
@@ -78,8 +80,8 @@ function TabButton({ label, active, onPress, activeColor, inactiveColor, icon }:
   return (
     <button
       onClick={onPress}
-      className="navigation-tab flex flex-col items-center gap-0.5 transition-all active:scale-95"
-      style={{ color: active ? activeColor : inactiveColor, minWidth: 52 }}
+      className="navigation-tab flex-1 flex flex-col items-center justify-end gap-1 transition-all active:scale-95"
+      style={{ color: active ? activeColor : inactiveColor }}
     >
       <div style={{ color: active ? activeColor : inactiveColor }}>{icon}</div>
       <span className="text-[10px] font-medium">{label}</span>

@@ -242,10 +242,12 @@ button:disabled {
 }
 
 .create-navigation-button {
-  width: 52px;
-  height: 52px;
-  margin-top: -16px;
+  width: 56px;
+  height: 56px;
+  margin-bottom: 2px;
+  flex-shrink: 0;
   background: linear-gradient(135deg, #7c5cfc, #5b35d5);
+  box-shadow: 0 10px 24px rgba(124, 92, 252, 0.42);
 }
 
 .theme-toggle {
@@ -345,11 +347,17 @@ button:disabled {
   .navigation-tab {
     min-width: 0 !important;
     min-height: 48px;
+    flex: 0 0 auto !important;
     padding: 0 14px;
     flex-direction: row !important;
     justify-content: flex-start;
+    align-items: center !important;
     gap: 14px !important;
     border-radius: 14px;
+  }
+
+  .create-navigation-slot {
+    display: contents;
   }
 
   .navigation-tab:hover {
