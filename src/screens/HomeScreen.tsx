@@ -161,8 +161,8 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
         </div>
       </div>
 
-      {/* Section tabs — switch the page below. Active tab is clearly highlighted. */}
-      <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide">
+      {/* Section tabs — switch the page below. Static (non-scrollable) wrapping row. */}
+      <div className="flex flex-wrap gap-2 px-5 pb-4">
         {CATEGORIES.map((c) => {
           const active = activeCategory === c;
           return (
