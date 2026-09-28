@@ -170,14 +170,14 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
               key={c}
               onClick={() => setActiveCategory(c)}
               aria-current={active ? "page" : undefined}
-              className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-all fs-press flex items-center gap-1.5"
+              className="flex-shrink-0 px-4 py-2 rounded-full text-sm font-semibold transition-colors fs-press flex items-center gap-1.5"
               style={
                 active
-                  ? { background: "#7c5cfc", color: "#fff", boxShadow: "0 6px 16px rgba(124,92,252,0.4)", transform: "translateY(-1px)" }
+                  ? { background: "#7c5cfc", color: "#fff", boxShadow: "0 6px 16px rgba(124,92,252,0.4)", border: "1px solid #7c5cfc" }
                   : { background: "var(--fs-chip)", color: "#7c5cfc", border: "1px solid var(--fs-border-soft)" }
               }
             >
-              {active && <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />}
+              <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: active ? "#fff" : "transparent" }} />
               {c}
             </button>
           );
