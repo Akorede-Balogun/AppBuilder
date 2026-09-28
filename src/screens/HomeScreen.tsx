@@ -162,7 +162,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
       </div>
 
       {/* Section tabs — single row, scrolls sideways only. */}
-      <div className="flex flex-nowrap gap-2 px-5 pb-4 overflow-x-auto overflow-y-hidden scrollbar-hide">
+      <div className="flex flex-nowrap items-center gap-2 px-5 pt-1 pb-4 overflow-x-auto scrollbar-hide">
         {CATEGORIES.map((c) => {
           const active = activeCategory === c;
           return (
