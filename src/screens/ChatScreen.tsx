@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTheme } from "../theme";
 
 const CHAT_TABS = ["All", "Unread", "Groups", "Churches"];
 
@@ -23,6 +24,7 @@ const MESSAGES = [
 ];
 
 export default function ChatScreen() {
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState("All");
   const [searchValue, setSearchValue] = useState("");
   const [openChat, setOpenChat] = useState<number | null>(null);
@@ -175,6 +177,44 @@ export default function ChatScreen() {
             {t}
           </button>
         ))}
+      </div>
+
+      {/* Appearance / Theme */}
+      <div className="fs-fade-up px-5 pb-4">
+        <div
+          className="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 border"
+          style={{ background: "var(--fs-surface)", borderColor: "var(--fs-border-soft)" }}
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-full flex items-center justify-center flex-shrink-0" style={{ background: "var(--fs-chip)" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#7c5cfc" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" />
+              </svg>
+            </div>
+            <div className="min-w-0">
+              <p className="text-sm font-semibold truncate" style={{ color: "var(--fs-text)" }}>Appearance</p>
+              <p className="text-[11px] truncate" style={{ color: "var(--fs-text-3)" }}>{theme === "dark" ? "Dark mode" : "Light mode"}</p>
+            </div>
+          </div>
+          <div className="flex items-center gap-1 rounded-full p-1 flex-shrink-0" style={{ background: "var(--fs-chip)" }}>
+            {(["light", "dark"] as const).map((mode) => (
+              <button
+                key={mode}
+                onClick={() => { if (theme !== mode) toggleTheme(); }}
+                className="fs-press flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition-all"
+                style={theme === mode ? { background: "#7c5cfc", color: "#fff" } : { background: "transparent", color: "var(--fs-text-2)" }}
+                aria-pressed={theme === mode}
+              >
+                {mode === "light" ? (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+                ) : (
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z" /></svg>
+                )}
+                {mode === "light" ? "Light" : "Dark"}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* Conversation list */}

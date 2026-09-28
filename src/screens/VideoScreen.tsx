@@ -99,7 +99,16 @@ export default function VideoScreen({ onBack }: Props) {
                 <path d="M19 12H5M12 5l-7 7 7 7" />
               </svg>
             </button>
-            <div className="flex gap-2">
+            <div className="flex items-center gap-2">
+              {playing && (
+                <span
+                  className="fs-fade-in flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-semibold text-white"
+                  style={{ background: "rgba(124,92,252,0.85)" }}
+                >
+                  <span className="fs-eq" style={{ color: "#fff" }}><i /><i /><i /><i /></span>
+                  Now Playing
+                </span>
+              )}
               <ControlBtn icon="⋮" />
             </div>
           </div>
@@ -107,13 +116,20 @@ export default function VideoScreen({ onBack }: Props) {
           {/* Center play btn */}
           <div className="flex items-center justify-center">
             <div
-              className="w-14 h-14 rounded-full flex items-center justify-center"
-              style={{ background: "rgba(124,92,252,0.8)" }}
+              className="relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300"
+              style={{
+                background: "rgba(124,92,252,0.85)",
+                boxShadow: "0 10px 30px rgba(124,92,252,0.5)",
+                transform: playing ? "scale(0.82)" : "scale(1)",
+                opacity: playing ? 0 : 1,
+              }}
             >
-              {playing ? (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="4" width="4" height="16" rx="1" /><rect x="14" y="4" width="4" height="16" rx="1" /></svg>
-              ) : (
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><polygon points="5,3 19,12 5,21" /></svg>
+              {!playing && (
+                <>
+                  <span className="absolute inset-0 rounded-full" style={{ border: "2px solid rgba(124,92,252,0.6)", animation: "fs-ring 1.8s ease-out infinite" }} />
+                  <span className="absolute inset-0 rounded-full" style={{ border: "2px solid rgba(124,92,252,0.4)", animation: "fs-ring 1.8s ease-out infinite", animationDelay: "0.6s" }} />
+                  <svg className="fs-scale-in" width="26" height="26" viewBox="0 0 24 24" fill="#fff"><polygon points="5,3 19,12 5,21" /></svg>
+                </>
               )}
             </div>
           </div>

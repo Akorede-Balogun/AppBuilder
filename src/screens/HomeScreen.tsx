@@ -78,6 +78,12 @@ const VIDEOS = [
   },
 ];
 
+const LIVE_NOW = [
+  { title: "Sunday Live Service", creator: "Grace Community Church", views: "1.2K watching", duration: "LIVE", date: "Now", img: "https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=300&h=170&fit=crop&auto=format", avatar: "GC", live: true },
+  { title: "Midweek Prayer & Worship", creator: "New Life Ministries", views: "486 watching", duration: "LIVE", date: "Now", img: "https://images.unsplash.com/photo-1558518665-aa41dba55e2c?w=300&h=170&fit=crop&auto=format", avatar: "NL", live: true },
+  { title: "Youth Night Live", creator: "Hillside Fellowship", views: "934 watching", duration: "LIVE", date: "Now", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format", avatar: "HF", live: true },
+];
+
 const CREATORS = [
   { name: "Pastor Michael Smith", sub: "128K followers", avatar: "PM", color: "#7c5cfc" },
   { name: "Worship Collective", sub: "89K followers", avatar: "WC", color: "#f5c518" },
@@ -153,45 +159,60 @@ export default function HomeScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Section: Recommended for you */}
-      <SectionHeader title="Recommended for you" />
-      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide fs-stagger">
-        {VIDEOS.slice(0, 4).map((v, i) => (
-          <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
-        ))}
-      </div>
+      <section className="mb-6">
+        <SectionHeader title="Recommended for you" onSeeAll={onVideoPress} />
+        <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
+          {VIDEOS.slice(0, 4).map((v, i) => (
+            <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
+          ))}
+        </div>
+      </section>
 
       {/* Section: Trending */}
-      <SectionHeader title="Trending Now 🔥" />
-      <div className="trending-grid flex flex-col gap-3 px-5 pb-4 fs-stagger">
-        {VIDEOS.slice(1, 4).map((v, i) => (
-          <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
-        ))}
-      </div>
+      <section className="mb-6">
+        <SectionHeader title="Trending Now 🔥" onSeeAll={onVideoPress} />
+        <div className="trending-grid flex flex-col gap-4 px-5 fs-stagger">
+          {VIDEOS.slice(1, 4).map((v, i) => (
+            <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
+          ))}
+        </div>
+      </section>
 
       {/* Section: Live Now */}
-      <SectionHeader title="Live Now 🔴" />
-      <div className="video-rail flex gap-3 px-5 pb-4 overflow-x-auto scrollbar-hide fs-stagger">
-        {VIDEOS.filter((v) => v.live || true).slice(0, 3).map((v, i) => (
-          <LiveCard key={i} video={v} onPress={onVideoPress} />
-        ))}
-      </div>
+      <section className="mb-6">
+        <SectionHeader title="Live Now 🔴" onSeeAll={onVideoPress} />
+        <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
+          {LIVE_NOW.map((v, i) => (
+            <LiveCard key={i} video={v} onPress={onVideoPress} />
+          ))}
+        </div>
+      </section>
 
       {/* Section: Recommended Creators */}
-      <SectionHeader title="Recommended Creators" />
-      <div className="video-rail flex gap-3 px-5 pb-6 overflow-x-auto scrollbar-hide fs-stagger">
-        {CREATORS.map((c, i) => (
-          <CreatorCard key={i} creator={c} />
-        ))}
-      </div>
+      <section className="mb-4">
+        <SectionHeader title="Recommended Creators" onSeeAll={onVideoPress} />
+        <div className="video-rail flex gap-3 px-5 pb-2 overflow-x-auto scrollbar-hide fs-stagger">
+          {CREATORS.map((c, i) => (
+            <CreatorCard key={i} creator={c} />
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
 
-function SectionHeader({ title }: { title: string }) {
+function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll?: () => void }) {
   return (
     <div className="flex items-center justify-between px-5 mb-3 fs-fade-up">
-      <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>{title}</p>
-      <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
+      <p className="font-bold text-[17px]" style={{ color: "var(--fs-text)" }}>{title}</p>
+      <button
+        onClick={onSeeAll}
+        className="text-xs font-semibold fs-press flex items-center gap-1 px-2 py-1 rounded-full"
+        style={{ color: "#7c5cfc", background: "var(--fs-chip)" }}
+      >
+        See all
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
     </div>
   );
 }
@@ -232,7 +253,7 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
 function ListVideoCard({ video, onPress, index }: { video: typeof VIDEOS[0]; onPress: () => void; index: number }) {
   return (
     <button onClick={onPress} className="flex items-start gap-3 w-full text-left fs-press">
-      <span className="text-2xl font-black mt-1" style={{ color: "var(--fs-border)", minWidth: 28, textAlign: "right" }}>{index}</span>
+      <span className="text-2xl font-black mt-1" style={{ color: "var(--fs-text-3)", opacity: 0.7, minWidth: 28, textAlign: "right" }}>{index}</span>
       <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 110, height: 62 }}>
         <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
         <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-semibold px-1 py-0.5 rounded">{video.duration}</span>
