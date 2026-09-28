@@ -120,6 +120,7 @@ const CREATORS = [
 export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
   const { user, initials } = useUser();
   const [activeCategory, setActiveCategory] = useState("For You");
+  const [menuOpen, setMenuOpen] = useState(false);
   const [liked, setLiked] = useState<Set<number>>(new Set());
   const [saved, setSaved] = useState<Set<number>>(new Set());
 
@@ -161,37 +162,69 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
         </div>
       </div>
 
-      {/* Section tabs — single row, scrolls sideways only. */}
-      <div className="flex flex-nowrap items-center gap-2.5 px-5 py-3 overflow-x-auto scrollbar-hide">
-        {CATEGORIES.map((c) => {
-          const active = activeCategory === c;
-          return (
-            <button
-              key={c}
-              onClick={() => setActiveCategory(c)}
-              aria-current={active ? "page" : undefined}
-              className="relative flex-shrink-0 rounded-full text-sm font-semibold whitespace-nowrap transition-colors flex items-center justify-center"
+      {/* Section selector — dropdown menu. */}
+      <div className="px-5 py-3 relative" style={{ zIndex: 30 }}>
+        <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#7c5cfc" }}>You are viewing</p>
+        <button
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-haspopup="listbox"
+          aria-expanded={menuOpen}
+          className="w-full flex items-center justify-between rounded-2xl px-4 py-3.5 text-left transition-colors"
+          style={{
+            background: "var(--fs-card)",
+            border: "1px solid var(--fs-border)",
+            boxShadow: menuOpen ? "0 8px 24px rgba(124,92,252,0.18)" : "0 1px 2px rgba(0,0,0,0.04)",
+          }}
+        >
+          <span className="text-lg font-extrabold" style={{ color: "var(--fs-text)" }}>{activeCategory}</span>
+          <svg
+            width="20" height="20" viewBox="0 0 24 24" fill="none"
+            style={{ transform: menuOpen ? "rotate(180deg)" : "none", transition: "transform 0.2s ease" }}
+          >
+            <path d="M6 9l6 6 6-6" stroke="#7c5cfc" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </button>
+
+        {menuOpen && (
+          <>
+            <div className="fixed inset-0" style={{ zIndex: 20 }} onClick={() => setMenuOpen(false)} />
+            <ul
+              role="listbox"
+              className="absolute left-5 right-5 mt-2 rounded-2xl overflow-hidden fs-fade-down"
               style={{
-                width: 132,
-                height: 46,
-                boxSizing: "border-box",
-                background: active ? "#7c5cfc" : "var(--fs-chip)",
-                color: active ? "#fff" : "#7c5cfc",
-                border: active ? "1px solid #7c5cfc" : "1px solid var(--fs-border-soft)",
-                boxShadow: active ? "0 6px 16px rgba(124,92,252,0.4)" : "none",
+                background: "var(--fs-card)",
+                border: "1px solid var(--fs-border)",
+                boxShadow: "0 16px 40px rgba(0,0,0,0.22)",
+                zIndex: 40,
               }}
             >
-              {active && <span className="absolute left-3.5 top-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-white inline-block" />}
-              {c}
-            </button>
-          );
-        })}
-      </div>
-
-      {/* Current section label */}
-      <div className="px-5 mb-3 fs-fade-down">
-        <p className="text-xs font-bold uppercase tracking-widest" style={{ color: "#7c5cfc" }}>You are viewing</p>
-        <h2 className="text-xl font-extrabold" style={{ color: "var(--fs-text)" }}>{activeCategory}</h2>
+              {CATEGORIES.map((c) => {
+                const active = activeCategory === c;
+                return (
+                  <li key={c} role="option" aria-selected={active}>
+                    <button
+                      onClick={() => {
+                        setActiveCategory(c);
+                        setMenuOpen(false);
+                      }}
+                      className="w-full flex items-center gap-3 px-4 py-3 text-left text-base font-semibold transition-colors"
+                      style={{
+                        background: active ? "rgba(124,92,252,0.12)" : "transparent",
+                        color: active ? "#7c5cfc" : "var(--fs-text)",
+                      }}
+                    >
+                      <span
+                        className="w-2 h-2 rounded-full inline-block"
+                        style={{ background: active ? "#7c5cfc" : "transparent" }}
+                      />
+                      {c}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </>
+        )}
       </div>
 
       {activeCategory === "For You" ? (
