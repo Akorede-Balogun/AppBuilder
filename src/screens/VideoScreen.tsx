@@ -44,7 +44,7 @@ export default function VideoScreen({ onBack }: Props) {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      void video.play();
+      video.play().catch(() => setPlaying(false));
     } else {
       video.pause();
     }
@@ -74,7 +74,7 @@ export default function VideoScreen({ onBack }: Props) {
       >
         <video
           ref={videoRef}
-          src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
           poster="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1280&h=720&fit=crop&auto=format"
           preload="metadata"
           className="w-full h-full object-cover"

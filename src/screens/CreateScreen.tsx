@@ -96,7 +96,7 @@ export default function CreateScreen({ onBack }: Props) {
           <div className="relative overflow-hidden rounded-2xl bg-black fs-scale-in" style={{ aspectRatio: "16/9" }}>
             <video
               className="h-full w-full object-cover"
-              src="https://storage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+              src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
               poster="https://images.unsplash.com/photo-1570786032462-2efc3ca8fccd?w=1280&h=720&fit=crop&auto=format"
               autoPlay
               muted
