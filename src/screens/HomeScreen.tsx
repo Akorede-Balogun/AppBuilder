@@ -162,7 +162,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
       </div>
 
       {/* Section tabs — single row, scrolls sideways only. */}
-      <div className="flex flex-nowrap items-center gap-2 px-5 pt-1 pb-4 overflow-x-auto scrollbar-hide">
+      <div className="flex flex-nowrap items-center gap-2.5 px-5 py-3 overflow-x-auto scrollbar-hide">
         {CATEGORIES.map((c) => {
           const active = activeCategory === c;
           return (
@@ -172,8 +172,8 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
               aria-current={active ? "page" : undefined}
               className="relative flex-shrink-0 rounded-full text-sm font-semibold whitespace-nowrap transition-colors fs-press flex items-center justify-center"
               style={{
-                width: 120,
-                height: 40,
+                width: 132,
+                height: 46,
                 boxSizing: "border-box",
                 background: active ? "#7c5cfc" : "var(--fs-chip)",
                 color: active ? "#fff" : "#7c5cfc",
