@@ -41,7 +41,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
   return (
     <div className="explore-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="px-5 pt-5 pb-3 fs-fade-down">
+      <div className="screen-header explore-header px-5 pt-5 pb-3 fs-fade-down">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-bold" style={{ color: "var(--fs-text)" }}>Explore</h1>
           <button className="p-2 fs-press">
@@ -81,7 +81,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Filter tabs */}
-      <div className="flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide fs-fade-in">
+      <div className="explore-filter-tabs flex gap-2 px-5 pb-4 overflow-x-auto scrollbar-hide fs-fade-in">
         {FILTER_TABS.map((t) => (
           <button
             key={t}
@@ -100,7 +100,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Categories grid */}
-      <div className="px-5 mb-5">
+      <div className="explore-categories px-5 mb-5">
         <p className="font-bold text-base mb-3" style={{ color: "var(--fs-text)" }}>Browse by Category</p>
         <div className="grid grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-2.5 fs-stagger">
           {CATEGORIES.map((cat) => (
@@ -122,7 +122,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Trending Now */}
-      <div className="px-5 mb-5 fs-fade-up">
+      <div className="explore-trending px-5 mb-5 fs-fade-up">
         <div className="flex items-center justify-between mb-3">
           <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>Trending Now 🔥</p>
           <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
@@ -149,7 +149,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Popular Churches */}
-      <div className="px-5 mb-6 fs-fade-up">
+      <div className="explore-churches px-5 mb-6 fs-fade-up">
         <div className="flex items-center justify-between mb-3">
           <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>Popular Churches</p>
           <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>

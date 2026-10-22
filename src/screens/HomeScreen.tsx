@@ -135,7 +135,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
   return (
     <div className="home-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-5 py-3 pt-5 fs-fade-down">
+      <div className="screen-header home-header flex items-center justify-between px-5 py-3 pt-5 fs-fade-down">
         <div>
           <p className="text-xs font-medium" style={{ color: "var(--fs-text-3)" }}>Good morning</p>
           <p className="text-lg font-bold" style={{ color: "var(--fs-text)" }}>{firstName} <span>👋</span></p>
@@ -163,7 +163,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
       </div>
 
       {/* Section selector — dropdown menu. */}
-      <div className="px-5 py-3 relative" style={{ zIndex: 30 }}>
+      <div className="home-section-selector px-5 py-3 relative" style={{ zIndex: 30 }}>
         <p className="text-xs font-bold uppercase tracking-widest mb-2" style={{ color: "#7c5cfc" }}>You are viewing</p>
         <button
           onClick={() => setMenuOpen((o) => !o)}
@@ -256,7 +256,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
           {/* Recommended for you */}
           <section className="mb-6">
             <SectionHeader title="Recommended for you" onSeeAll={onVideoPress} />
-            <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
+            <div className="video-rail recommended-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
               {VIDEOS.slice(0, 4).map((v, i) => (
                 <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
               ))}
@@ -276,7 +276,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
           {/* Live Now */}
           <section className="mb-6">
             <SectionHeader title="Live Now 🔴" onSeeAll={() => setActiveCategory("Live")} />
-            <div className="video-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
+            <div className="video-rail live-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
               {LIVE_NOW.map((v, i) => (
                 <LiveCard key={i} video={v} onPress={onVideoPress} />
               ))}
@@ -286,7 +286,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
           {/* Recommended Creators */}
           <section className="mb-4">
             <SectionHeader title="Recommended Creators" onSeeAll={() => setActiveCategory("Following")} />
-            <div className="video-rail flex gap-3 px-5 pb-2 overflow-x-auto scrollbar-hide fs-stagger">
+            <div className="video-rail creator-rail flex gap-3 px-5 pb-2 overflow-x-auto scrollbar-hide fs-stagger">
               {CREATORS.map((c, i) => (
                 <CreatorCard key={i} creator={c} />
               ))}

@@ -142,7 +142,7 @@ export default function ChatScreen() {
   return (
     <div className="chat-screen flex flex-col h-full overflow-y-auto scrollbar-hide" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="fs-fade-down px-5 pt-5 pb-3">
+      <div className="screen-header chat-list-header fs-fade-down px-5 pt-5 pb-3">
         <div className="flex items-center justify-between mb-4">
           <h1 className="text-2xl font-bold" style={{ color: "var(--fs-text)" }}>Chats</h1>
           <button className="fs-press w-9 h-9 rounded-full flex items-center justify-center" style={{ background: "var(--fs-chip)" }}>

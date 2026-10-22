@@ -34,7 +34,8 @@ function AppShell() {
   const [screen, setScreen] = useState<Screen>("onboarding");
   const [activeTab, setActiveTab] = useState<"home" | "explore" | "chat" | "profile">("home");
 
-  const showNav = screen !== "onboarding" && screen !== "video" && screen !== "create";
+  const showNav = screen !== "onboarding";
+  const showDesktopRail = screen === "home" || screen === "explore" || screen === "profile";
 
   const navigate = (s: Screen) => {
     setScreen(s);
@@ -93,6 +94,59 @@ function AppShell() {
             onTabPress={handleTabPress}
             onCreatePress={() => navigate("create")}
           />
+        )}
+        {showDesktopRail && (
+          <aside className="desktop-discovery-rail" aria-label="FaithStream highlights">
+            <div className="desktop-rail-intro">
+              <span className="desktop-rail-eyebrow">Your community</span>
+              <p>Grow in faith, together.</p>
+              <span>Discover live worship, thoughtful teaching, and conversations from churches you follow.</span>
+            </div>
+
+            <div className="desktop-rail-section">
+              <div className="desktop-rail-heading">
+                <p>Live now</p>
+                <span>1.2K watching</span>
+              </div>
+              <button className="desktop-live-card fs-press" onClick={() => navigate("video")}>
+                <img
+                  src="https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=640&h=420&fit=crop&auto=format"
+                  alt="Sunday worship service"
+                />
+                <span className="desktop-live-badge">LIVE</span>
+                <span className="desktop-live-copy">
+                  <strong>Sunday Live Service</strong>
+                  <small>Grace Community Church</small>
+                </span>
+              </button>
+            </div>
+
+            <div className="desktop-rail-section">
+              <div className="desktop-rail-heading">
+                <p>Upcoming</p>
+                <span>This week</span>
+              </div>
+              <div className="desktop-event-list">
+                <div className="desktop-event">
+                  <span className="desktop-event-date"><strong>24</strong><small>MAY</small></span>
+                  <span><strong>Youth Revival Night</strong><small>7:00 PM · Hope Church</small></span>
+                </div>
+                <div className="desktop-event">
+                  <span className="desktop-event-date"><strong>28</strong><small>MAY</small></span>
+                  <span><strong>United Worship Night</strong><small>6:30 PM · Online</small></span>
+                </div>
+              </div>
+            </div>
+
+            <div className="desktop-rail-verse">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M6 4h9a3 3 0 013 3v13H8a2 2 0 01-2-2V4z" stroke="currentColor" strokeWidth="1.8" />
+                <path d="M6 17h9a3 3 0 013 3M10 8h4M10 11h4" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+              </svg>
+              <p>“Let all that you do be done in love.”</p>
+              <span>1 Corinthians 16:14</span>
+            </div>
+          </aside>
         )}
       </div>
     </div>

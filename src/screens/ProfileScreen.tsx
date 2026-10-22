@@ -33,7 +33,7 @@ export default function ProfileScreen({ onVideoPress }: Props) {
   return (
     <div className="profile-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
       {/* Header */}
-      <div className="flex items-center justify-between px-5 pt-5 pb-3 fs-fade-down">
+      <div className="screen-header profile-header flex items-center justify-between px-5 pt-5 pb-3 fs-fade-down">
         <h1 className="text-xl font-bold" style={{ color: "var(--fs-text)" }}>Profile</h1>
         <button onClick={() => setShowSettings(true)} className="p-2 fs-press">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
@@ -44,7 +44,7 @@ export default function ProfileScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Profile hero */}
-      <div className="px-5 pb-5">
+      <div className="profile-hero px-5 pb-5">
         <div className="flex items-start gap-4 mb-4 fs-scale-in">
           <div className="relative">
             <div className="w-20 h-20 rounded-full flex items-center justify-center text-white text-2xl font-bold" style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}>
