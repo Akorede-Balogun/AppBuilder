@@ -151,8 +151,8 @@ function EditProfileView({ onClose }: { onClose: () => void }) {
   } as const;
 
   return (
-    <div className="flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
-      <div className="flex items-center justify-between px-5 pt-5 pb-4 fs-fade-down">
+    <div className="profile-subview flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
+      <div className="screen-header profile-subview-header flex items-center justify-between px-5 pt-5 pb-4 fs-fade-down">
         <div className="flex items-center gap-3">
           <button onClick={onClose} className="p-1 fs-press" aria-label="Cancel">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
@@ -207,8 +207,8 @@ const SETTINGS_SECTIONS = [
 
 function SettingsView({ onBack }: { onBack: () => void }) {
   return (
-    <div className="flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
-      <div className="flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
+    <div className="profile-subview flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
+      <div className="screen-header profile-subview-header flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
         <button onClick={onBack} className="p-1 fs-press">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
             <path d="M19 12H5M12 5l-7 7 7 7" />

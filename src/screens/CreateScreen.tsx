@@ -35,7 +35,7 @@ export default function CreateScreen({ onBack }: Props) {
   if (step === "menu") {
     return (
       <div className="create-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
-        <div className="flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
+        <div className="create-header flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
           <button onClick={onBack} className="p-1 fs-press">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c5cfc" strokeWidth="2.5" strokeLinecap="round">
               <path d="M19 12H5M12 5l-7 7 7 7" />
@@ -80,7 +80,7 @@ export default function CreateScreen({ onBack }: Props) {
   if (step === "live") {
     return (
       <div className="create-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
-        <div className="flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
+        <div className="create-header flex items-center gap-3 px-5 pt-5 pb-4 fs-fade-down">
           <button onClick={() => setStep("menu")} className="p-1 fs-press" aria-label="Back to create options">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c5cfc" strokeWidth="2.5" strokeLinecap="round">
               <path d="M19 12H5M12 5l-7 7 7 7" />
@@ -177,7 +177,7 @@ export default function CreateScreen({ onBack }: Props) {
 
   return (
     <div className="create-screen flex flex-col h-full overflow-y-auto scrollbar-hide bottom-safe" style={{ background: "var(--fs-bg)" }}>
-      <div className="flex items-center gap-3 px-5 pt-5 pb-4 border-b fs-fade-down" style={{ borderColor: "var(--fs-border-soft)" }}>
+      <div className="create-header flex items-center gap-3 px-5 pt-5 pb-4 border-b fs-fade-down" style={{ borderColor: "var(--fs-border-soft)" }}>
         <button onClick={() => setStep("menu")} className="p-1 fs-press">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7c5cfc" strokeWidth="2.5" strokeLinecap="round">
             <path d="M19 12H5M12 5l-7 7 7 7" />
