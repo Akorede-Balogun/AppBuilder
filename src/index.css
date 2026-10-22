@@ -269,6 +269,22 @@ button:disabled {
 }
 .theme-toggle:active { transform: scale(0.9); }
 
+.welcome-brand-tagline,
+.welcome-brand-copy {
+  display: none;
+}
+
+.welcome-feature-icon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  place-items: center;
+  border-radius: 11px;
+  background: var(--fs-chip);
+  color: var(--purple-500);
+}
+
 @media (max-width: 420px) {
   .app-frame {
     width: 100vw;
@@ -933,6 +949,159 @@ button:disabled {
 
   .trending-grid {
     grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+  }
+}
+
+@media (min-width: 960px) {
+  .app-content[data-screen="onboarding"] > .welcome-step {
+    display: grid;
+    width: min(1080px, 100%);
+    min-height: min(740px, calc(100dvh - 64px));
+    height: min(740px, calc(100dvh - 64px));
+    grid-template-columns: minmax(320px, 0.8fr) minmax(480px, 1.2fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    column-gap: 56px;
+    padding: 0 56px 40px 0;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: var(--fs-bg);
+  }
+
+  .welcome-step > div:first-child {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 28px 0 8px;
+  }
+
+  .welcome-brand-panel {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1 / 4;
+    align-self: stretch;
+    margin: 0;
+    padding: 48px;
+    overflow: hidden;
+    background:
+      linear-gradient(160deg, rgba(20, 10, 48, 0.68), rgba(20, 10, 48, 0.94)),
+      url("https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=900&h=1200&fit=crop&auto=format") center / cover;
+    color: white;
+  }
+
+  .welcome-brand-panel::after {
+    position: absolute;
+    right: -80px;
+    bottom: -100px;
+    width: 260px;
+    height: 260px;
+    border-radius: 50%;
+    background: rgba(124, 92, 252, 0.24);
+    filter: blur(4px);
+    content: "";
+  }
+
+  .welcome-brand-panel > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  .welcome-brand-panel > div > span {
+    color: white !important;
+  }
+
+  .welcome-brand-panel > div > span > span {
+    color: var(--gold) !important;
+  }
+
+  .welcome-brand-tagline {
+    display: block;
+    max-width: 280px;
+    margin: 28px 0 10px;
+    color: white;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .welcome-brand-copy {
+    display: block;
+    max-width: 290px;
+    margin: 0;
+    color: rgba(255, 255, 255, 0.7);
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: center;
+  }
+
+  .welcome-content {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 0;
+    gap: 24px;
+  }
+
+  .welcome-content h1 {
+    font-size: 38px;
+  }
+
+  .welcome-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .welcome-feature-card {
+    min-height: 106px;
+    padding: 16px;
+  }
+
+  .welcome-feature-icon {
+    display: grid;
+    width: 38px;
+    height: 38px;
+    flex: 0 0 38px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--fs-chip);
+    color: var(--purple-500);
+  }
+
+  .welcome-actions {
+    grid-column: 2;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding-top: 24px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 959px) {
+  .app-content[data-screen="onboarding"] > .welcome-step {
+    width: min(640px, 100%);
+    min-height: min(820px, calc(100dvh - 48px));
+    height: min(820px, calc(100dvh - 48px));
+    padding-right: 40px;
+    padding-left: 40px;
+  }
+
+  .welcome-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .welcome-feature-card {
+    min-height: 104px;
+  }
+
+  .welcome-feature-icon {
+    display: grid;
+    width: 36px;
+    height: 36px;
+    flex: 0 0 36px;
+    place-items: center;
+    border-radius: 11px;
+    background: var(--fs-chip);
+    color: var(--purple-500);
   }
 }
 

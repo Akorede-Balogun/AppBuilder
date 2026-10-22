@@ -76,13 +76,17 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
   if (step === "welcome") {
     return (
-      <div key="welcome" className={`${shell} pt-8 pb-6`} style={shellStyle}>
+      <div key="welcome" className={`${shell} onboarding-step welcome-step pt-8 pb-6`} style={shellStyle}>
         <StepProgress index={stepIndex} />
-        <div className="flex justify-center mb-8 fs-scale-in">
+        <div className="welcome-brand-panel flex flex-col items-center justify-center mb-8 fs-scale-in">
           <FaithStreamLogo size="md" />
+          <p className="welcome-brand-tagline">Built for believers. Powered by faith.</p>
+          <p className="welcome-brand-copy">
+            Your place for meaningful Christian content, trusted communities, and shared growth.
+          </p>
         </div>
 
-        <div className="flex-1 flex flex-col justify-center gap-6">
+        <div className="welcome-content flex-1 flex flex-col justify-center gap-6">
           <div className="fs-fade-down">
             <h1 className="text-3xl font-bold leading-tight mb-3" style={{ color: "var(--fs-text)" }}>
               Welcome to<br />
@@ -93,19 +97,21 @@ export default function OnboardingScreen({ onComplete }: Props) {
             </p>
           </div>
 
-          <div className="flex flex-col gap-4 fs-stagger">
+          <div className="welcome-feature-grid flex flex-col gap-4 fs-stagger">
             {[
-              { icon: "▶", label: "Watch", desc: "Sermons, worship, teachings, podcasts & more." },
-              { icon: "💬", label: "Connect", desc: "Chat with believers, join groups and grow together." },
-              { icon: "🤝", label: "Collaborate", desc: "Churches & ministries working together to impact the world." },
-              { icon: "✚", label: "Create", desc: "Upload, share and inspire through your content." },
+              { icon: "watch", label: "Watch", desc: "Sermons, worship, teachings, podcasts & more." },
+              { icon: "connect", label: "Connect", desc: "Chat with believers, join groups and grow together." },
+              { icon: "collaborate", label: "Collaborate", desc: "Churches & ministries working together to impact the world." },
+              { icon: "create", label: "Create", desc: "Upload, share and inspire through your content." },
             ].map((f) => (
               <div
                 key={f.label}
-                className="flex items-start gap-4 p-4 rounded-2xl fs-press"
+                className="welcome-feature-card flex items-start gap-4 p-4 rounded-2xl fs-press"
                 style={{ background: "var(--fs-surface)", border: "1px solid var(--fs-border-soft)" }}
               >
-                <span className="text-2xl mt-0.5">{f.icon}</span>
+                <span className="welcome-feature-icon">
+                  <WelcomeFeatureIcon type={f.icon} />
+                </span>
                 <div>
                   <p className="font-semibold text-sm" style={{ color: "var(--fs-text)" }}>{f.label}</p>
                   <p className="text-xs mt-0.5" style={{ color: "var(--fs-text-2)" }}>{f.desc}</p>
@@ -115,7 +121,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
           </div>
         </div>
 
-        <div className="flex flex-col gap-3 pt-6 fs-fade-up fs-delay-4">
+        <div className="welcome-actions flex flex-col gap-3 pt-6 fs-fade-up fs-delay-4">
           <button
             onClick={() => setStep("signup")}
             className="w-full py-4 rounded-2xl font-semibold text-white text-base fs-press"
@@ -320,6 +326,43 @@ function FaithStreamLogo({ size, light }: { size: "sm" | "md" | "lg"; light?: bo
         Faith<span style={{ color: light ? "#f5c518" : "#7c5cfc" }}>Stream</span>
       </span>
     </div>
+  );
+}
+
+function WelcomeFeatureIcon({ type }: { type: string }) {
+  if (type === "watch") {
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="3" />
+        <path d="m10 9 5 3-5 3V9z" />
+      </svg>
+    );
+  }
+
+  if (type === "connect") {
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M21 15a3 3 0 0 1-3 3H8l-5 3V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v8Z" />
+        <path d="M8 10h8M8 14h5" />
+      </svg>
+    );
+  }
+
+  if (type === "collaborate") {
+    return (
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <circle cx="8" cy="8" r="3" />
+        <circle cx="17" cy="9" r="2.5" />
+        <path d="M2.5 20a5.5 5.5 0 0 1 11 0M13 18a4.5 4.5 0 0 1 8.5 2" />
+      </svg>
+    );
+  }
+
+  return (
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" />
+      <circle cx="12" cy="12" r="9" />
+    </svg>
   );
 }
 
