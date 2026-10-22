@@ -10,11 +10,11 @@ const interests = [
   "Youth", "Kids", "Missions", "Leadership", "Marriage & Family",
 ];
 
-type Step = "splash" | "welcome" | "signup" | "interests";
-const STEP_ORDER: Step[] = ["splash", "welcome", "signup", "interests"];
+type Step = "welcome" | "signup" | "interests";
+const STEP_ORDER: Step[] = ["welcome", "signup", "interests"];
 
 export default function OnboardingScreen({ onComplete }: Props) {
-  const [step, setStep] = useState<Step>("splash");
+  const [step, setStep] = useState<Step>("welcome");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [showPw, setShowPw] = useState(false);
 
@@ -27,49 +27,6 @@ export default function OnboardingScreen({ onComplete }: Props) {
   };
 
   const stepIndex = STEP_ORDER.indexOf(step);
-
-  if (step === "splash") {
-    return (
-      <div
-        key="splash"
-        className="relative flex flex-col items-center justify-end h-full pb-12 text-white overflow-hidden"
-        style={{
-          background:
-            "linear-gradient(to bottom, rgba(10,8,20,0.2) 0%, rgba(10,8,20,0.7) 60%, rgba(10,8,20,0.95) 100%)",
-        }}
-      >
-        <img
-          src="https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=800&h=1000&fit=crop&auto=format"
-          alt="Cross on a mountain at golden hour"
-          className="absolute inset-0 w-full h-full object-cover -z-10 fs-fade-in"
-          style={{ animationDuration: "1.4s" }}
-        />
-        <div className="flex flex-col items-center gap-6 px-8 w-full">
-          <div className="fs-scale-in">
-            <div className="fs-float">
-              <FaithStreamLogo size="lg" light />
-            </div>
-          </div>
-          <p className="text-base font-light text-white/80 text-center tracking-wide fs-fade-up fs-delay-2">
-            Built for believers. Powered by faith.
-          </p>
-          <button
-            onClick={() => setStep("welcome")}
-            className="w-full py-4 rounded-2xl font-semibold text-base fs-press fs-fade-up fs-delay-3 fs-pulse-glow"
-            style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
-          >
-            Get Started
-          </button>
-          <button
-            onClick={onComplete}
-            className="text-white/70 font-medium text-sm fs-press fs-fade-up fs-delay-4"
-          >
-            Sign In
-          </button>
-        </div>
-      </div>
-    );
-  }
 
   const shell = "flex flex-col h-full px-6 overflow-y-auto scrollbar-hide";
   const shellStyle = { background: "var(--fs-bg)", color: "var(--fs-text)" } as const;
@@ -290,8 +247,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
 }
 
 function StepProgress({ index }: { index: number }) {
-  // steps after splash: welcome(1), signup(2), interests(3) → 3 dots
-  const dots = [1, 2, 3];
+  const dots = [0, 1, 2];
   return (
     <div className="flex items-center gap-1.5 justify-center mb-4 fs-fade-in">
       {dots.map((d) => (
