@@ -129,7 +129,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
       { key: "confirmPassword", label: "Confirm Password", placeholder: "••••••••", type: "password" },
     ] as const;
     return (
-      <div key="signup" className={`${shell} pt-6 pb-6 relative`} style={shellStyle}>
+      <div key="signup" className={`${shell} onboarding-step signup-step pt-6 pb-6 relative`} style={shellStyle}>
         {/* decorative animated glow */}
         <div
           className="fs-float"
@@ -226,7 +226,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
         <button
           onClick={submitSignup}
-          className="w-full py-4 rounded-2xl font-semibold text-white text-base fs-press fs-fade-up fs-delay-4"
+          className="signup-submit w-full py-4 rounded-2xl font-semibold text-white text-base fs-press fs-fade-up fs-delay-4"
           style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
         >
           Sign Up
@@ -236,7 +236,7 @@ export default function OnboardingScreen({ onComplete }: Props) {
   }
 
   return (
-    <div key="interests" className={`${shell} pt-6 pb-6`} style={shellStyle}>
+    <div key="interests" className={`${shell} onboarding-step interests-step pt-6 pb-6`} style={shellStyle}>
       <StepProgress index={stepIndex} />
       <div className="mb-6 fs-fade-down">
         <h1 className="text-2xl font-bold mb-1" style={{ color: "var(--fs-text)" }}>What are you interested in?</h1>
