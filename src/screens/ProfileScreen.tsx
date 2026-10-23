@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useUser, initialsOf } from "../user";
+import MiniVideo, { videoForTitle } from "../components/MiniVideo";
 
 interface Props {
   onVideoPress: () => void;
@@ -8,12 +9,12 @@ interface Props {
 const PROFILE_TABS = ["Videos", "Shorts", "Playlists", "Liked"];
 
 const USER_VIDEOS = [
-  { img: "https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=300&h=170&fit=crop&auto=format", views: "12K", duration: "15:30" },
-  { img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format", views: "8.4K", duration: "22:10" },
-  { img: "https://images.unsplash.com/photo-1558518665-aa41dba55e2c?w=300&h=170&fit=crop&auto=format", views: "5.1K", duration: "9:45" },
-  { img: "https://images.unsplash.com/photo-1651212332505-300a7539a5cc?w=300&h=170&fit=crop&auto=format", views: "3.2K", duration: "18:20" },
-  { img: "https://images.unsplash.com/photo-1744479534061-436c4f2f2ad0?w=300&h=170&fit=crop&auto=format", views: "6.7K", duration: "31:05" },
-  { img: "https://images.unsplash.com/photo-1620495137036-fccf4af581bf?w=300&h=170&fit=crop&auto=format", views: "2.9K", duration: "12:18" },
+  { title: "Sunday Worship Reflection", img: "https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=300&h=170&fit=crop&auto=format", views: "12K", duration: "15:30" },
+  { title: "Faith for the Journey", img: "https://images.unsplash.com/photo-1528825539566-2bcb5882445c?w=300&h=170&fit=crop&auto=format", views: "8.4K", duration: "22:10" },
+  { title: "Choosing Hope Today", img: "https://images.unsplash.com/photo-1558518665-aa41dba55e2c?w=300&h=170&fit=crop&auto=format", views: "5.1K", duration: "9:45" },
+  { title: "Purpose in Every Season", img: "https://images.unsplash.com/photo-1651212332505-300a7539a5cc?w=300&h=170&fit=crop&auto=format", views: "3.2K", duration: "18:20" },
+  { title: "A Life of Prayer", img: "https://images.unsplash.com/photo-1744479534061-436c4f2f2ad0?w=300&h=170&fit=crop&auto=format", views: "6.7K", duration: "31:05" },
+  { title: "Songs of Gratitude", img: "https://images.unsplash.com/photo-1620495137036-fccf4af581bf?w=300&h=170&fit=crop&auto=format", views: "2.9K", duration: "12:18" },
 ];
 
 export default function ProfileScreen({ onVideoPress }: Props) {
@@ -21,6 +22,14 @@ export default function ProfileScreen({ onVideoPress }: Props) {
   const [activeTab, setActiveTab] = useState("Videos");
   const [showSettings, setShowSettings] = useState(false);
   const [editing, setEditing] = useState(false);
+  const visibleVideos =
+    activeTab === "Shorts"
+      ? USER_VIDEOS.slice(0, 4)
+      : activeTab === "Playlists"
+        ? USER_VIDEOS.slice(1, 5)
+        : activeTab === "Liked"
+          ? USER_VIDEOS.slice(2)
+          : USER_VIDEOS;
 
   if (showSettings) {
     return <SettingsView onBack={() => setShowSettings(false)} />;
@@ -107,24 +116,14 @@ export default function ProfileScreen({ onVideoPress }: Props) {
       </div>
 
       {/* Video grid */}
-      {activeTab === "Videos" && (
-        <div className="profile-video-grid grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-0.5 flex-1 fs-stagger">
-          {USER_VIDEOS.map((v, i) => (
-            <button key={i} onClick={onVideoPress} className="relative fs-press" style={{ aspectRatio: "9/16" }}>
-              <img src={v.img} alt="video" className="w-full h-full object-cover" />
-              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.5) 0%, transparent 50%)" }} />
-              <span className="absolute bottom-1.5 left-1.5 text-white text-[10px] font-semibold">{v.views}</span>
-              <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[9px] px-1 py-0.5 rounded">{v.duration}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      {activeTab !== "Videos" && (
-        <div className="flex-1 flex items-center justify-center text-sm fs-fade-in" style={{ color: "var(--fs-text-3)" }}>
-          No {activeTab.toLowerCase()} yet
-        </div>
-      )}
+      <div className="profile-video-grid grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-0.5 flex-1 fs-stagger">
+        {visibleVideos.map((v, i) => (
+          <div key={`${activeTab}-${i}`} className="relative fs-press" style={{ aspectRatio: activeTab === "Shorts" ? "9/16" : "16/10" }}>
+            <MiniVideo src={videoForTitle(v.title)} poster={v.img} title={v.title} duration={v.duration} onOpen={onVideoPress} />
+            <span className="absolute bottom-2 left-2 text-white text-[10px] font-semibold" style={{ pointerEvents: "none", zIndex: 3 }}>{v.views} views</span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

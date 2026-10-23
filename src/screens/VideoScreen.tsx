@@ -1,5 +1,6 @@
 import { useState, useRef } from "react";
 import { useUser } from "../user";
+import MiniVideo, { FALLBACK_VIDEO, STOCK_VIDEOS, videoForTitle } from "../components/MiniVideo";
 
 interface Props {
   onBack: () => void;
@@ -23,15 +24,19 @@ const COMMENTS = [
 export default function VideoScreen({ onBack }: Props) {
   const { user, initials } = useUser();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const commentInputRef = useRef<HTMLInputElement>(null);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0.38);
   const [liked, setLiked] = useState(false);
+  const [disliked, setDisliked] = useState(false);
   const [saved, setSaved] = useState(false);
   const [subscribed, setSubscribed] = useState(false);
   const [showDescription, setShowDescription] = useState(false);
   const [commentText, setCommentText] = useState("");
   const [comments, setComments] = useState(COMMENTS);
   const [duration, setDuration] = useState(0);
+  const [muted, setMuted] = useState(true);
+  const [videoSource, setVideoSource] = useState(STOCK_VIDEOS[0]);
 
   const scrub = (e: React.MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
@@ -76,9 +81,13 @@ export default function VideoScreen({ onBack }: Props) {
       >
         <video
           ref={videoRef}
-          src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+          src={videoSource}
           poster="https://images.unsplash.com/photo-1438232992991-995b7058bbb3?w=1280&h=720&fit=crop&auto=format"
           preload="metadata"
+          autoPlay
+          muted={muted}
+          loop
+          playsInline
           className="w-full h-full object-cover"
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
@@ -88,6 +97,9 @@ export default function VideoScreen({ onBack }: Props) {
             if (video.duration) setProgress(video.currentTime / video.duration);
           }}
           onEnded={() => setPlaying(false)}
+          onError={() => {
+            if (videoSource !== FALLBACK_VIDEO) setVideoSource(FALLBACK_VIDEO);
+          }}
         />
         {/* Overlay controls */}
         <div className="absolute inset-0 flex flex-col justify-between p-4">
@@ -111,6 +123,25 @@ export default function VideoScreen({ onBack }: Props) {
                   Now Playing
                 </span>
               )}
+              <button
+                onClick={(event) => {
+                  event.stopPropagation();
+                  setMuted((current) => !current);
+                }}
+                className="w-9 h-9 flex items-center justify-center rounded-full fs-press"
+                style={{ background: "rgba(0,0,0,0.5)" }}
+                aria-label={muted ? "Turn sound on" : "Mute video"}
+              >
+                {muted ? (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="m19 9-6 6M13 9l6 6" />
+                  </svg>
+                ) : (
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <path d="M11 5 6 9H2v6h4l5 4V5Z" /><path d="M15 9.5a4 4 0 0 1 0 5M18 7a7 7 0 0 1 0 10" />
+                  </svg>
+                )}
+              </button>
               <ControlBtn icon="⋮" />
             </div>
           </div>
@@ -170,10 +201,19 @@ export default function VideoScreen({ onBack }: Props) {
           {/* Action bar */}
           <div className="fs-fade-up flex items-center justify-between pb-4 border-b mb-4" style={{ borderColor: "var(--fs-border-soft)" }}>
             {[
-              { label: "Like", icon: liked ? "❤️" : "🤍", onPress: () => setLiked(!liked), active: liked },
-              { label: "Dislike", icon: "👎", onPress: () => {}, active: false },
-              { label: "Comment", icon: "💬", onPress: () => {}, active: false },
-              { label: "Share", icon: "↗", onPress: () => {}, active: false },
+              { label: "Like", icon: liked ? "❤️" : "🤍", onPress: () => { setLiked(!liked); setDisliked(false); }, active: liked },
+              { label: "Dislike", icon: disliked ? "👎" : "👎🏻", onPress: () => { setDisliked(!disliked); setLiked(false); }, active: disliked },
+              { label: "Comment", icon: "💬", onPress: () => commentInputRef.current?.focus(), active: false },
+              {
+                label: "Share",
+                icon: "↗",
+                onPress: () => {
+                  const data = { title: "The Power of Prayer", text: "Watch The Power of Prayer on FaithStream." };
+                  if (navigator.share) navigator.share(data).catch(() => {});
+                  else navigator.clipboard?.writeText(`${data.text} ${window.location.href}`).catch(() => {});
+                },
+                active: false,
+              },
               { label: "Save", icon: saved ? "🔖" : "🏷️", onPress: () => setSaved(!saved), active: saved },
             ].map((a) => (
               <button key={a.label} onClick={a.onPress} className="fs-press flex flex-col items-center gap-1">
@@ -232,6 +272,7 @@ export default function VideoScreen({ onBack }: Props) {
               <div className="w-8 h-8 rounded-full flex-shrink-0 flex items-center justify-center text-white text-xs font-bold" style={{ background: "#7c5cfc" }}>J</div>
               <div className="flex-1 relative">
                 <input
+                  ref={commentInputRef}
                   value={commentText}
                   onChange={(e) => setCommentText(e.target.value)}
                   onKeyDown={(e) => {
@@ -275,8 +316,7 @@ export default function VideoScreen({ onBack }: Props) {
               {RELATED.map((v, i) => (
                 <div key={i} className="flex gap-3 items-start">
                   <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
-                    <img src={v.img} alt={v.title} className="w-full h-full object-cover" />
-                    <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-semibold px-1 py-0.5 rounded">{v.duration}</span>
+                    <MiniVideo src={videoForTitle(v.title)} poster={v.img} title={v.title} duration={v.duration} />
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{v.title}</p>

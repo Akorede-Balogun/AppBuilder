@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { STOCK_VIDEOS } from "../components/MiniVideo";
 
 interface Props {
   onBack: () => void;
@@ -13,6 +14,7 @@ export default function CreateScreen({ onBack }: Props) {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("Sermons");
+  const [tags, setTags] = useState("");
   const [visibility, setVisibility] = useState("Public");
   const [liveTitle, setLiveTitle] = useState("");
   const [isLive, setIsLive] = useState(false);
@@ -96,12 +98,13 @@ export default function CreateScreen({ onBack }: Props) {
           <div className="relative overflow-hidden rounded-2xl bg-black fs-scale-in" style={{ aspectRatio: "16/9" }}>
             <video
               className="h-full w-full object-cover"
-              src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
+              src={STOCK_VIDEOS[1]}
               poster="https://images.unsplash.com/photo-1570786032462-2efc3ca8fccd?w=1280&h=720&fit=crop&auto=format"
               autoPlay
               muted
               loop
               playsInline
+              controls
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/20" />
             <div className="absolute left-3 top-3 flex items-center gap-2">
@@ -217,7 +220,7 @@ export default function CreateScreen({ onBack }: Props) {
         </div>
 
         {/* Tags */}
-        <Field label="Tags" value="" onChange={() => {}} placeholder="Faith, Purpose, God's Plan" />
+        <Field label="Tags" value={tags} onChange={setTags} placeholder="Faith, Purpose, God's Plan" />
 
         {/* Visibility */}
         <div>

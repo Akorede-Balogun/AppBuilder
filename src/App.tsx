@@ -7,6 +7,7 @@ import ChatScreen from "./screens/ChatScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CreateScreen from "./screens/CreateScreen";
 import BottomNav from "./components/BottomNav";
+import MiniVideo, { videoForTitle } from "./components/MiniVideo";
 import { ThemeProvider, ThemeToggle, useTheme } from "./theme";
 import { UserProvider } from "./user";
 
@@ -108,17 +109,19 @@ function AppShell() {
                 <p>Live now</p>
                 <span>1.2K watching</span>
               </div>
-              <button className="desktop-live-card fs-press" onClick={() => navigate("video")}>
-                <img
-                  src="https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=640&h=420&fit=crop&auto=format"
-                  alt="Sunday worship service"
+              <div className="desktop-live-card fs-press">
+                <MiniVideo
+                  src={videoForTitle("Sunday Live Service")}
+                  poster="https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=640&h=420&fit=crop&auto=format"
+                  title="Sunday Live Service"
+                  badge="LIVE"
+                  onOpen={() => navigate("video")}
                 />
-                <span className="desktop-live-badge">LIVE</span>
                 <span className="desktop-live-copy">
                   <strong>Sunday Live Service</strong>
                   <small>Grace Community Church</small>
                 </span>
-              </button>
+              </div>
             </div>
 
             <div className="desktop-rail-section">

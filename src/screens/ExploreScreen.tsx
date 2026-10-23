@@ -1,4 +1,5 @@
 import { useState } from "react";
+import MiniVideo, { videoForTitle } from "../components/MiniVideo";
 
 interface Props {
   onVideoPress: () => void;
@@ -35,6 +36,7 @@ const CHURCHES = [
 
 export default function ExploreScreen({ onVideoPress }: Props) {
   const [activeTab, setActiveTab] = useState("All");
+  const [activeCategory, setActiveCategory] = useState("All");
   const [searchValue, setSearchValue] = useState("");
   const [searchFocused, setSearchFocused] = useState(false);
 
@@ -106,13 +108,19 @@ export default function ExploreScreen({ onVideoPress }: Props) {
           {CATEGORIES.map((cat) => (
             <button
               key={cat.label}
+              onClick={() => setActiveCategory((current) => current === cat.label ? "All" : cat.label)}
+              aria-pressed={activeCategory === cat.label}
               className="flex flex-col items-center justify-center gap-1.5 px-2 rounded-2xl transition-colors"
-              style={{ background: `${cat.color}15`, minHeight: 92 }}
+              style={{
+                background: activeCategory === cat.label ? cat.color : `${cat.color}15`,
+                minHeight: 92,
+                boxShadow: activeCategory === cat.label ? `0 10px 24px ${cat.color}35` : "none",
+              }}
             >
               <span className="text-2xl leading-none">{cat.emoji}</span>
               <span
                 className="text-xs font-semibold text-center leading-tight"
-                style={{ color: cat.color }}
+                style={{ color: activeCategory === cat.label ? "#fff" : cat.color }}
               >
                 {cat.label}
               </span>
@@ -124,26 +132,23 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       {/* Trending Now */}
       <div className="explore-trending px-5 mb-5 fs-fade-up">
         <div className="flex items-center justify-between mb-3">
-          <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>Trending Now 🔥</p>
-          <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
+          <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>
+            {activeCategory === "All" ? "Trending Now" : `Trending in ${activeCategory}`}
+          </p>
+          <button onClick={() => setActiveTab("Videos")} className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 fs-stagger">
           {TRENDING.map((v, i) => (
-            <button
-              key={i}
-              onClick={onVideoPress}
-              className="flex gap-3 items-start text-left fs-press"
-            >
+            <div key={i} className="flex gap-3 items-start text-left fs-press">
               <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
-                <img src={v.img} alt={v.title} className="w-full h-full object-cover" />
-                <span className="absolute bottom-1.5 right-1.5 bg-black/70 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">{v.duration}</span>
+                <MiniVideo src={videoForTitle(v.title)} poster={v.img} title={v.title} duration={v.duration} onOpen={onVideoPress} />
               </div>
-              <div className="flex-1">
+              <button onClick={onVideoPress} className="flex-1 text-left">
                 <p className="text-sm font-semibold leading-snug" style={{ color: "var(--fs-text)" }}>{v.title}</p>
                 <p className="text-xs mt-1" style={{ color: "var(--fs-text-3)" }}>{v.creator}</p>
                 <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{v.views} views</p>
-              </div>
-            </button>
+              </button>
+            </div>
           ))}
         </div>
       </div>
@@ -152,7 +157,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
       <div className="explore-churches px-5 mb-6 fs-fade-up">
         <div className="flex items-center justify-between mb-3">
           <p className="font-bold text-base" style={{ color: "var(--fs-text)" }}>Popular Churches</p>
-          <button className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
+          <button onClick={() => setActiveTab("Churches")} className="text-xs font-semibold fs-press" style={{ color: "#7c5cfc" }}>See all</button>
         </div>
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 fs-stagger">
           {CHURCHES.map((ch, i) => (

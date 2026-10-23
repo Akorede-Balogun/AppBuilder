@@ -94,6 +94,112 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.mini-video {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #08060f;
+}
+
+.mini-video-media,
+.mini-video-shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.mini-video-media {
+  object-fit: cover;
+}
+
+.mini-video-shade {
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(8, 5, 20, 0.42), transparent 55%);
+}
+
+.mini-video-play,
+.mini-video-sound,
+.mini-video-open {
+  position: absolute;
+  z-index: 4;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  background: rgba(8, 5, 20, 0.64);
+  color: white;
+  backdrop-filter: blur(8px);
+}
+
+.mini-video-play {
+  top: 50%;
+  left: 50%;
+  width: 38px;
+  height: 38px;
+  transform: translate(-50%, -50%);
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.mini-video:hover .mini-video-play,
+.mini-video:focus-within .mini-video-play {
+  opacity: 1;
+}
+
+.mini-video-play:active {
+  transform: translate(-50%, -50%) scale(0.92);
+}
+
+.mini-video-sound,
+.mini-video-open {
+  top: 8px;
+  width: 30px;
+  height: 30px;
+}
+
+.mini-video-sound {
+  left: 8px;
+}
+
+.mini-video-open {
+  right: 8px;
+}
+
+.mini-video-duration,
+.mini-video-badge {
+  position: absolute;
+  z-index: 3;
+  border-radius: 999px;
+  color: white;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.mini-video-duration {
+  right: 8px;
+  bottom: 8px;
+  padding: 3px 7px;
+  background: rgba(8, 5, 20, 0.72);
+}
+
+.mini-video-badge {
+  bottom: 8px;
+  left: 8px;
+  padding: 4px 8px;
+  background: #ef4444;
+  letter-spacing: 0.06em;
+}
+
+@media (hover: none) {
+  .mini-video-play {
+    width: 34px;
+    height: 34px;
+    opacity: 0.82;
+  }
+}
+
 /* ---------------------------------- Animations --------------------------------- */
 @keyframes fs-fade-in {
   from { opacity: 0; }
@@ -538,7 +644,7 @@ button:disabled {
     overflow: visible !important;
   }
 
-  .live-rail > button {
+  .live-rail > * {
     width: auto !important;
   }
 

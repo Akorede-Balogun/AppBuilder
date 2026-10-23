@@ -17,6 +17,13 @@ export default function OnboardingScreen({ onComplete }: Props) {
   const [step, setStep] = useState<Step>("welcome");
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [showPw, setShowPw] = useState(false);
+  const [signupValues, setSignupValues] = useState({
+    name: "",
+    email: "",
+    password: "",
+    confirmPassword: "",
+  });
+  const [signupErrors, setSignupErrors] = useState<Partial<Record<keyof typeof signupValues, string>>>({});
 
   const toggleInterest = (i: string) => {
     setSelected((prev) => {
@@ -27,6 +34,22 @@ export default function OnboardingScreen({ onComplete }: Props) {
   };
 
   const stepIndex = STEP_ORDER.indexOf(step);
+
+  const submitSignup = () => {
+    const errors: Partial<Record<keyof typeof signupValues, string>> = {};
+    if (!signupValues.name.trim()) errors.name = "Enter your full name.";
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signupValues.email)) {
+      errors.email = "Enter a valid email address.";
+    }
+    if (signupValues.password.length < 8) {
+      errors.password = "Password must be at least 8 characters.";
+    }
+    if (signupValues.confirmPassword !== signupValues.password) {
+      errors.confirmPassword = "Passwords do not match.";
+    }
+    setSignupErrors(errors);
+    if (Object.keys(errors).length === 0) setStep("interests");
+  };
 
   const shell = "flex flex-col h-full px-6 overflow-y-auto scrollbar-hide";
   const shellStyle = { background: "var(--fs-bg)", color: "var(--fs-text)" } as const;
@@ -100,11 +123,11 @@ export default function OnboardingScreen({ onComplete }: Props) {
 
   if (step === "signup") {
     const fields = [
-      { label: "Full Name", placeholder: "Mr Willz", type: "text" },
-      { label: "Email", placeholder: "mrwillz@example.com", type: "email" },
-      { label: "Password", placeholder: "••••••••", type: "password" },
-      { label: "Confirm Password", placeholder: "••••••••", type: "password" },
-    ];
+      { key: "name", label: "Full Name", placeholder: "Mr Willz", type: "text" },
+      { key: "email", label: "Email", placeholder: "mrwillz@example.com", type: "email" },
+      { key: "password", label: "Password", placeholder: "••••••••", type: "password" },
+      { key: "confirmPassword", label: "Confirm Password", placeholder: "••••••••", type: "password" },
+    ] as const;
     return (
       <div key="signup" className={`${shell} pt-6 pb-6 relative`} style={shellStyle}>
         {/* decorative animated glow */}
@@ -136,21 +159,30 @@ export default function OnboardingScreen({ onComplete }: Props) {
         <div className="flex flex-col gap-3 mb-4 fs-stagger">
           {fields.map((f) => {
             const isPw = f.type === "password";
+            const error = signupErrors[f.key];
             return (
               <div key={f.label}>
                 <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>{f.label}</label>
                 <div className="relative">
                   <input
+                    value={signupValues[f.key]}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setSignupValues((current) => ({ ...current, [f.key]: value }));
+                      setSignupErrors((current) => ({ ...current, [f.key]: undefined }));
+                    }}
                     type={isPw && showPw ? "text" : f.type}
                     placeholder={f.placeholder}
                     className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
-                    style={{ borderColor: "var(--fs-border)", background: "var(--fs-input-bg)", color: "var(--fs-text)" }}
+                    style={{ borderColor: error ? "#ef4444" : "var(--fs-border)", background: "var(--fs-input-bg)", color: "var(--fs-text)" }}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? `${f.key}-error` : undefined}
                     onFocus={(e) => {
                       e.target.style.borderColor = "#7c5cfc";
                       e.target.style.boxShadow = "0 0 0 4px rgba(124,92,252,0.14)";
                     }}
                     onBlur={(e) => {
-                      e.target.style.borderColor = "var(--fs-border)";
+                      e.target.style.borderColor = error ? "#ef4444" : "var(--fs-border)";
                       e.target.style.boxShadow = "none";
                     }}
                   />
@@ -165,6 +197,11 @@ export default function OnboardingScreen({ onComplete }: Props) {
                     </button>
                   )}
                 </div>
+                {error && (
+                  <p id={`${f.key}-error`} role="alert" className="mt-1 text-[11px] font-medium" style={{ color: "#ef4444" }}>
+                    {error}
+                  </p>
+                )}
               </div>
             );
           })}
@@ -188,11 +225,11 @@ export default function OnboardingScreen({ onComplete }: Props) {
         </p>
 
         <button
-          onClick={() => setStep("interests")}
+          onClick={submitSignup}
           className="w-full py-4 rounded-2xl font-semibold text-white text-base fs-press fs-fade-up fs-delay-4"
           style={{ background: "linear-gradient(135deg, #7c5cfc, #5b35d5)" }}
         >
-          Create Account
+          Sign Up
         </button>
       </div>
     );

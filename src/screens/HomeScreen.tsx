@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useUser } from "../user";
+import MiniVideo, { videoForTitle } from "../components/MiniVideo";
 
 interface Props {
   onVideoPress: () => void;
@@ -231,26 +232,20 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
         <>
           {/* Featured banner */}
           <div className="featured-wrap px-5 mb-6">
-            <button
-              onClick={onVideoPress}
+            <div
               className="featured-card group relative w-full rounded-3xl overflow-hidden fs-scale-in fs-press"
               style={{ aspectRatio: "16/9", boxShadow: "0 20px 45px rgba(124,92,252,0.35)", border: "1px solid rgba(124,92,252,0.35)" }}
             >
-              <img src={FEATURED.img} alt={FEATURED.title} className="w-full h-full object-cover" />
+              <MiniVideo src={videoForTitle(FEATURED.title)} poster={FEATURED.img} title={FEATURED.title} duration={FEATURED.duration} onOpen={onVideoPress} />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,6,26,0.92) 35%, rgba(10,6,26,0.15) 100%)" }} />
-              {/* Play affordance */}
-              <span className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-16 h-16 rounded-full flex items-center justify-center fs-pulse-glow" style={{ background: "rgba(124,92,252,0.9)" }}>
-                <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff"><polygon points="6,4 20,12 6,20" /></svg>
-              </span>
-              <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white">
+              <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white" style={{ pointerEvents: "none" }}>
                 <span className="inline-block text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-2" style={{ background: "#f5c518", color: "#3a2a00" }}>★ FEATURED</span>
                 <p className="font-extrabold text-xl leading-snug">{FEATURED.title}</p>
                 <div className="flex items-center justify-between mt-2">
                   <p className="text-xs text-white/80">{FEATURED.creator} • {FEATURED.views} views</p>
-                  <span className="text-xs font-semibold bg-black/50 rounded-full px-2.5 py-1">{FEATURED.duration}</span>
                 </div>
               </div>
-            </button>
+            </div>
           </div>
 
           {/* Recommended for you */}
@@ -334,14 +329,16 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll?: () => vo
   return (
     <div className="flex items-center justify-between px-5 mb-3 fs-fade-up">
       <p className="font-bold text-[17px]" style={{ color: "var(--fs-text)" }}>{title}</p>
-      <button
-        onClick={onSeeAll}
-        className="text-xs font-semibold fs-press flex items-center gap-1 px-2 py-1 rounded-full"
-        style={{ color: "#7c5cfc", background: "var(--fs-chip)" }}
-      >
-        See all
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg>
-      </button>
+      {onSeeAll && (
+        <button
+          onClick={onSeeAll}
+          className="text-xs font-semibold fs-press flex items-center gap-1 px-2 py-1 rounded-full"
+          style={{ color: "#7c5cfc", background: "var(--fs-chip)" }}
+        >
+          See all
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M9 6l6 6-6 6" /></svg>
+        </button>
+      )}
     </div>
   );
 }
@@ -352,13 +349,15 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
 }) {
   return (
     <div className="horizontal-video-card flex-shrink-0 rounded-2xl overflow-hidden shadow-sm border fs-press" style={{ width: 200, borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
-      <button onClick={onPress} className="relative w-full" style={{ aspectRatio: "16/9", display: "block" }}>
-        <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
-        {video.live && (
-          <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full">LIVE</span>
-        )}
-        <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">{video.duration}</span>
-      </button>
+      <MiniVideo
+        src={videoForTitle(video.title)}
+        poster={video.img}
+        title={video.title}
+        duration={video.duration}
+        badge={video.live ? "LIVE" : undefined}
+        onOpen={onPress}
+        className="aspect-video"
+      />
       <div className="p-2.5">
         <div className="flex items-start gap-2">
           <AvatarCircle label={video.avatar} size={28} />
@@ -370,9 +369,9 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
         </div>
         <div className="flex items-center gap-3 mt-2 pt-2 border-t" style={{ borderColor: "var(--fs-border-soft)" }}>
           <ActionBtn icon={liked ? "❤️" : "🤍"} onPress={onLike} active={liked} />
-          <ActionBtn icon="💬" onPress={() => {}} active={false} />
+          <ActionBtn icon="💬" onPress={onPress} active={false} />
           <ActionBtn icon={saved ? "🔖" : "🏷️"} onPress={onSave} active={saved} />
-          <ActionBtn icon="↗" onPress={() => {}} active={false} />
+          <ActionBtn icon="↗" onPress={() => shareVideo(video.title)} active={false} />
         </div>
       </div>
     </div>
@@ -381,73 +380,63 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
 
 function ListVideoCard({ video, onPress, index }: { video: typeof VIDEOS[0]; onPress: () => void; index: number }) {
   return (
-    <button onClick={onPress} className="flex items-start gap-3 w-full text-left fs-press">
+    <div className="flex items-start gap-3 w-full text-left fs-press">
       <span className="text-2xl font-black mt-1" style={{ color: "var(--fs-text-3)", opacity: 0.7, minWidth: 28, textAlign: "right" }}>{index}</span>
       <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 110, height: 62 }}>
-        <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
-        <span className="absolute bottom-1 right-1 bg-black/70 text-white text-[9px] font-semibold px-1 py-0.5 rounded">{video.duration}</span>
+        <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
       </div>
-      <div className="flex-1 min-w-0">
+      <button onClick={onPress} className="flex-1 min-w-0 text-left">
         <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
         <p className="text-xs mt-0.5" style={{ color: "var(--fs-text-3)" }}>{video.creator}</p>
         <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{video.views} views · {video.date}</p>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
 function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
   return (
-    <button onClick={onPress} className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm fs-press" style={{ width: 160 }}>
+    <div className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm fs-press" style={{ width: 160 }}>
       <div className="relative" style={{ aspectRatio: "16/9" }}>
-        <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
+        <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)" }} />
-        <span className="absolute top-2 left-2 bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-          <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" />
-          LIVE
-        </span>
-        <div className="absolute bottom-0 left-0 right-0 p-2 text-white">
+        <div className="absolute bottom-0 left-0 right-0 p-2 text-white" style={{ pointerEvents: "none" }}>
           <p className="text-[11px] font-semibold leading-tight line-clamp-1">{video.title}</p>
           <p className="text-[10px] text-white/70">{video.views}</p>
         </div>
       </div>
-    </button>
+    </div>
   );
 }
 
 function GridVideoCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
   return (
-    <button onClick={onPress} className="rounded-2xl overflow-hidden border text-left fs-press" style={{ borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
+    <div className="rounded-2xl overflow-hidden border text-left fs-press" style={{ borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
       <div className="relative w-full" style={{ aspectRatio: "16/9" }}>
-        <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
-        <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] font-semibold px-1.5 py-0.5 rounded">{video.duration}</span>
+        <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
       </div>
-      <div className="p-2.5 flex items-start gap-2">
+      <button onClick={onPress} className="w-full p-2.5 flex items-start gap-2 text-left">
         <AvatarCircle label={video.avatar} size={28} />
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
           <p className="text-[10px] mt-0.5 truncate" style={{ color: "var(--fs-text-3)" }}>{video.creator}</p>
           <p className="text-[10px]" style={{ color: "var(--fs-text-3)" }}>{video.views} views · {video.date}</p>
         </div>
-      </div>
-    </button>
+      </button>
+    </div>
   );
 }
 
 function LiveWideCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
   return (
-    <button onClick={onPress} className="relative w-full rounded-2xl overflow-hidden fs-press" style={{ aspectRatio: "16/9", border: "1px solid var(--fs-border-soft)" }}>
-      <img src={video.img} alt={video.title} className="w-full h-full object-cover" />
+    <div className="relative w-full rounded-2xl overflow-hidden fs-press" style={{ aspectRatio: "16/9", border: "1px solid var(--fs-border-soft)" }}>
+      <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
       <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)" }} />
-      <span className="absolute top-3 left-3 bg-red-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-white inline-block" style={{ animation: "fs-fade-in 1s ease-in-out infinite alternate" }} />
-        LIVE
-      </span>
-      <div className="absolute bottom-0 left-0 right-0 p-4 text-left text-white">
+      <div className="absolute bottom-0 left-0 right-0 p-4 text-left text-white" style={{ pointerEvents: "none" }}>
         <p className="text-sm font-bold leading-tight">{video.title}</p>
         <p className="text-xs text-white/80 mt-0.5">{video.creator} • {video.views}</p>
       </div>
-    </button>
+    </div>
   );
 }
 
@@ -479,6 +468,15 @@ function ActionBtn({ icon, onPress, active }: { icon: string; onPress: () => voi
       {icon}
     </button>
   );
+}
+
+function shareVideo(title: string) {
+  const shareData = { title, text: `Watch “${title}” on FaithStream.` };
+  if (navigator.share) {
+    navigator.share(shareData).catch(() => {});
+    return;
+  }
+  navigator.clipboard?.writeText(`${shareData.text} ${window.location.href}`).catch(() => {});
 }
 
 function AvatarCircle({ label, size }: { label: string; size: number }) {
