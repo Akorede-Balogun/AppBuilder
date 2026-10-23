@@ -396,6 +396,49 @@ button:disabled {
   color: var(--purple-500);
 }
 
+.signup-layout {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.signup-primary,
+.signup-secondary {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.signup-fields {
+  display: grid;
+  gap: 12px;
+}
+
+.signup-secondary {
+  padding: 20px;
+  border: 1px solid var(--fs-border-soft);
+  border-radius: 20px;
+  background: var(--fs-surface);
+}
+
+.signup-secondary-title {
+  color: var(--fs-text);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.signup-secondary-copy {
+  max-width: 360px;
+  margin: 6px auto 0;
+  color: var(--fs-text-2);
+  font-size: 12px;
+  line-height: 1.65;
+  text-align: center;
+}
+
 @media (max-width: 767px) {
   .app-frame {
     width: 100vw;
@@ -1205,6 +1248,65 @@ button:disabled {
     display: grid;
     grid-template-columns: 1fr 1fr;
     padding-top: 24px;
+  }
+
+  .app-content[data-screen="onboarding"] > .signup-step {
+    width: min(980px, 100%);
+    min-height: min(680px, calc(100dvh - 64px));
+    height: min(680px, calc(100dvh - 64px));
+    padding: 24px 32px 28px;
+    overflow: hidden;
+  }
+
+  .signup-step > div:nth-child(2) {
+    margin-bottom: 14px;
+  }
+
+  .signup-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(320px, 0.9fr);
+    gap: 24px;
+  }
+
+  .signup-primary,
+  .signup-secondary {
+    min-height: 0;
+    justify-content: center;
+    padding: 24px;
+    border: 1px solid var(--fs-border-soft);
+    border-radius: 22px;
+  }
+
+  .signup-primary {
+    position: relative;
+    background: var(--fs-card);
+  }
+
+  .signup-primary > button:first-child {
+    position: absolute;
+    top: 20px;
+    left: 20px;
+  }
+
+  .signup-primary > div:nth-child(2) {
+    padding-left: 40px;
+  }
+
+  .signup-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 12px;
+  }
+
+  .signup-secondary {
+    background:
+      linear-gradient(145deg, color-mix(in srgb, var(--purple-500) 8%, var(--fs-surface)), var(--fs-surface));
+  }
+
+  .signup-submit {
+    position: static;
+    width: min(360px, 100%);
+    margin: 20px auto 0;
+    box-shadow: 0 10px 24px rgba(124, 92, 252, 0.28);
   }
 }
 
