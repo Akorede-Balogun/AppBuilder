@@ -1,14 +1,18 @@
 import { useEffect, useRef, useState } from "react";
 
 export const FALLBACK_VIDEO =
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
+  "https://assets.mixkit.co/videos/22708/22708-360.mp4";
 
 export const STOCK_VIDEOS = [
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
-  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
+  // Free church and faith-related stock footage from Mixkit.
+  "https://assets.mixkit.co/videos/46481/46481-360.mp4",
+  "https://assets.mixkit.co/videos/22708/22708-360.mp4",
+  "https://assets.mixkit.co/videos/46531/46531-360.mp4",
+  "https://assets.mixkit.co/videos/22718/22718-360.mp4",
+  "https://assets.mixkit.co/videos/29425/29425-360.mp4",
+  "https://assets.mixkit.co/videos/48540/48540-360.mp4",
+  "https://assets.mixkit.co/videos/22711/22711-360.mp4",
+  "https://assets.mixkit.co/videos/22712/22712-360.mp4",
 ];
 
 export function videoForTitle(title: string) {
