@@ -4,11 +4,11 @@ export const FALLBACK_VIDEO =
   "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4";
 
 export const STOCK_VIDEOS = [
-  "https://videos.pexels.com/video-files/5198159/5198159-hd_1920_1080_25fps.mp4",
-  "https://videos.pexels.com/video-files/4053045/4053045-hd_1920_1080_25fps.mp4",
-  "https://videos.pexels.com/video-files/3130284/3130284-hd_1920_1080_30fps.mp4",
-  "https://videos.pexels.com/video-files/4763824/4763824-hd_1920_1080_24fps.mp4",
-  "https://videos.pexels.com/video-files/6893205/6893205-hd_1920_1080_25fps.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+  "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/SubaruOutbackOnStreetAndDirt.mp4",
 ];
 
 export function videoForTitle(title: string) {
@@ -38,6 +38,7 @@ export default function MiniVideo({
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const manuallyPausedRef = useRef(false);
+  const pendingPlayRef = useRef(false);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [source, setSource] = useState(src);
@@ -46,6 +47,8 @@ export default function MiniVideo({
   useEffect(() => {
     setSource(src);
     setFailed(false);
+    manuallyPausedRef.current = false;
+    pendingPlayRef.current = false;
   }, [src]);
 
   useEffect(() => {
@@ -59,9 +62,15 @@ export default function MiniVideo({
           if (!manuallyPausedRef.current) {
             video.muted = true;
             setMuted(true);
-            video.play().catch(() => setPlaying(false));
+            if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+              video.play().catch(() => setPlaying(false));
+            } else {
+              pendingPlayRef.current = true;
+              video.load();
+            }
           }
         } else {
+          pendingPlayRef.current = false;
           video.pause();
           manuallyPausedRef.current = false;
         }
@@ -78,6 +87,11 @@ export default function MiniVideo({
     if (!video) return;
     if (video.paused) {
       manuallyPausedRef.current = false;
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+        pendingPlayRef.current = true;
+        video.load();
+        return;
+      }
       try {
         await video.play();
         setPlaying(true);
@@ -86,6 +100,7 @@ export default function MiniVideo({
       }
     } else {
       manuallyPausedRef.current = true;
+      pendingPlayRef.current = false;
       video.pause();
       setPlaying(false);
     }
@@ -112,6 +127,7 @@ export default function MiniVideo({
     <div ref={rootRef} className={`mini-video ${className}`}>
       {!failed ? (
         <video
+          key={source}
           ref={videoRef}
           src={source}
           poster={poster}
@@ -124,6 +140,12 @@ export default function MiniVideo({
           onClick={togglePlayback}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
+          onCanPlay={() => {
+            const video = videoRef.current;
+            if (!video || !pendingPlayRef.current || manuallyPausedRef.current) return;
+            pendingPlayRef.current = false;
+            video.play().catch(() => setPlaying(false));
+          }}
           onError={handleError}
         />
       ) : (
@@ -136,7 +158,7 @@ export default function MiniVideo({
 
       <button
         type="button"
-        className="mini-video-play fs-press"
+        className="mini-video-play"
         onClick={(event) => {
           event.stopPropagation();
           togglePlayback();

@@ -25,6 +25,7 @@ export default function VideoScreen({ onBack }: Props) {
   const { user, initials } = useUser();
   const videoRef = useRef<HTMLVideoElement>(null);
   const commentInputRef = useRef<HTMLInputElement>(null);
+  const pendingPlaybackRef = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0.38);
   const [liked, setLiked] = useState(false);
@@ -47,13 +48,25 @@ export default function VideoScreen({ onBack }: Props) {
     }
   };
 
-  const togglePlayback = () => {
+  const togglePlayback = async () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      video.play().catch(() => setPlaying(false));
+      if (video.readyState < HTMLMediaElement.HAVE_CURRENT_DATA) {
+        pendingPlaybackRef.current = true;
+        video.load();
+        return;
+      }
+      try {
+        await video.play();
+        setPlaying(true);
+      } catch {
+        setPlaying(false);
+      }
     } else {
+      pendingPlaybackRef.current = false;
       video.pause();
+      setPlaying(false);
     }
   };
 
@@ -92,6 +105,12 @@ export default function VideoScreen({ onBack }: Props) {
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
+          onCanPlay={() => {
+            const video = videoRef.current;
+            if (!video || !pendingPlaybackRef.current) return;
+            pendingPlaybackRef.current = false;
+            video.play().catch(() => setPlaying(false));
+          }}
           onTimeUpdate={(e) => {
             const video = e.currentTarget;
             if (video.duration) setProgress(video.currentTime / video.duration);
@@ -159,8 +178,6 @@ export default function VideoScreen({ onBack }: Props) {
               style={{
                 background: "rgba(124,92,252,0.85)",
                 boxShadow: "0 10px 30px rgba(124,92,252,0.5)",
-                transform: playing ? "scale(0.72)" : "scale(1)",
-                opacity: playing ? 0.22 : 1,
               }}
             >
               {playing ? (

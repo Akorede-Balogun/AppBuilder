@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useUser } from "../user";
 import MiniVideo, { videoForTitle } from "../components/MiniVideo";
 
@@ -311,7 +311,12 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
           <SectionHeader title={`Top in ${activeCategory}`} />
           <div className="grid grid-cols-2 gap-3 px-5 fs-stagger">
             {sectionVideos.map((v, i) => (
-              <GridVideoCard key={i} video={v} onPress={onVideoPress} />
+              <GridVideoCard
+                key={i}
+                video={v}
+                onPress={onVideoPress}
+                audioOnly={activeCategory === "Music" || activeCategory === "Podcasts"}
+              />
             ))}
           </div>
         </section>
@@ -409,13 +414,63 @@ function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => 
   );
 }
 
-function GridVideoCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
+function GridVideoCard({ video, onPress, audioOnly = false }: {
+  video: typeof VIDEOS[0];
+  onPress: () => void;
+  audioOnly?: boolean;
+}) {
+  const audioRef = useRef<HTMLAudioElement>(null);
+  const [audioPlaying, setAudioPlaying] = useState(false);
+  const toggleAudio = () => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      audio.play().catch(() => setAudioPlaying(false));
+    } else {
+      audio.pause();
+    }
+  };
+
   return (
     <div className="rounded-2xl overflow-hidden border text-left fs-press" style={{ borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
       <div className="relative w-full" style={{ aspectRatio: "16/9" }}>
-        <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
+        {audioOnly ? (
+          <>
+            <img src={video.img} alt="" className="w-full h-full object-cover" />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,6,26,0.7), rgba(10,6,26,0.12))" }} />
+            <audio
+              ref={audioRef}
+              src={videoForTitle(video.title)}
+              preload="metadata"
+              onPlay={() => setAudioPlaying(true)}
+              onPause={() => setAudioPlaying(false)}
+              onEnded={() => setAudioPlaying(false)}
+            />
+            <button
+              type="button"
+              onClick={toggleAudio}
+              aria-label={audioPlaying ? `Pause ${video.title}` : `Play ${video.title}`}
+              className="audio-preview-play"
+            >
+              {audioPlaying ? (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </svg>
+              ) : (
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="m8 5 11 7-11 7V5Z" />
+                </svg>
+              )}
+            </button>
+            <span className="audio-preview-badge">AUDIO</span>
+            <span className="mini-video-duration">{video.duration}</span>
+          </>
+        ) : (
+          <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
+        )}
       </div>
-      <button onClick={onPress} className="w-full p-2.5 flex items-start gap-2 text-left">
+      <button onClick={audioOnly ? toggleAudio : onPress} className="w-full p-2.5 flex items-start gap-2 text-left">
         <AvatarCircle label={video.avatar} size={28} />
         <div className="flex-1 min-w-0">
           <p className="text-xs font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
