@@ -1619,6 +1619,33 @@ button:disabled {
   }
 }
 
+.signup-step {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  -ms-overflow-style: none;
+  scrollbar-width: none !important;
+}
+
+.signup-step::-webkit-scrollbar {
+  display: none !important;
+}
+
+.signup-submit {
+  position: static !important;
+  width: 100%;
+  margin: 0;
+  box-shadow: none;
+}
+
+@media (min-width: 960px) {
+  .app-content[data-screen="onboarding"] > .signup-step {
+    width: min(560px, 100%);
+    min-height: min(800px, calc(100dvh - 96px));
+    height: min(800px, calc(100dvh - 96px));
+    padding: 24px;
+  }
+}
+
 .bottom-safe {
   padding-bottom: env(safe-area-inset-bottom, 16px);
 }

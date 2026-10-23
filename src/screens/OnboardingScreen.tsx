@@ -141,100 +141,88 @@ export default function OnboardingScreen({ onComplete }: Props) {
           }}
         />
         <StepProgress index={stepIndex} />
-        <div className="signup-layout">
-          <div className="signup-primary">
-            <button
-              onClick={() => setStep("welcome")}
-              className="self-start p-1 fs-press fs-fade-down"
-              aria-label="Back"
-            >
-              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
-                <path d="M19 12H5M12 5l-7 7 7 7" />
-              </svg>
-            </button>
+        <button
+          onClick={() => setStep("welcome")}
+          className="self-start p-1 mb-4 fs-press fs-fade-down"
+          aria-label="Back"
+        >
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" style={{ color: "var(--fs-text-2)" }}>
+            <path d="M19 12H5M12 5l-7 7 7 7" />
+          </svg>
+        </button>
 
-            <div className="fs-fade-down">
-              <h1 className="text-2xl font-bold mb-1" style={{ color: "var(--fs-text)" }}>Create Account</h1>
-              <p className="text-sm" style={{ color: "var(--fs-text-2)" }}>Join the FaithStream community</p>
-            </div>
-
-            <div className="signup-fields fs-stagger">
-              {fields.map((f) => {
-                const isPw = f.type === "password";
-                const error = signupErrors[f.key];
-                return (
-                  <div key={f.label}>
-                    <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>{f.label}</label>
-                    <div className="relative">
-                      <input
-                        value={signupValues[f.key]}
-                        onChange={(event) => {
-                          const value = event.target.value;
-                          setSignupValues((current) => ({ ...current, [f.key]: value }));
-                          setSignupErrors((current) => ({ ...current, [f.key]: undefined }));
-                        }}
-                        type={isPw && showPw ? "text" : f.type}
-                        placeholder={f.placeholder}
-                        className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
-                        style={{ borderColor: error ? "#ef4444" : "var(--fs-border)", background: "var(--fs-input-bg)", color: "var(--fs-text)" }}
-                        aria-invalid={Boolean(error)}
-                        aria-describedby={error ? `${f.key}-error` : undefined}
-                        onFocus={(e) => {
-                          e.target.style.borderColor = "#7c5cfc";
-                          e.target.style.boxShadow = "0 0 0 4px rgba(124,92,252,0.14)";
-                        }}
-                        onBlur={(e) => {
-                          e.target.style.borderColor = error ? "#ef4444" : "var(--fs-border)";
-                          e.target.style.boxShadow = "none";
-                        }}
-                      />
-                      {isPw && f.label === "Password" && (
-                        <button
-                          type="button"
-                          onClick={() => setShowPw((s) => !s)}
-                          className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold fs-press"
-                          style={{ color: "#7c5cfc" }}
-                        >
-                          {showPw ? "Hide" : "Show"}
-                        </button>
-                      )}
-                    </div>
-                    {error && (
-                      <p id={`${f.key}-error`} role="alert" className="mt-1 text-[11px] font-medium" style={{ color: "#ef4444" }}>
-                        {error}
-                      </p>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="signup-secondary fs-fade-up fs-delay-3">
-            <FaithStreamLogo size="sm" />
-            <div>
-              <p className="signup-secondary-title">A community built around faith.</p>
-              <p className="signup-secondary-copy">Create your account to follow churches, save meaningful content, and connect with believers.</p>
-            </div>
-
-            <div className="flex items-center gap-3">
-              <div className="flex-1 h-px" style={{ background: "var(--fs-border)" }} />
-              <span className="text-xs" style={{ color: "var(--fs-text-3)" }}>or continue with</span>
-              <div className="flex-1 h-px" style={{ background: "var(--fs-border)" }} />
-            </div>
-
-            <div className="flex flex-col gap-3">
-              <SocialButton icon="G" label="Continue with Google" />
-              <SocialButton icon="" apple label="Continue with Apple" />
-            </div>
-
-            <p className="text-xs text-center" style={{ color: "var(--fs-text-3)" }}>
-              By continuing you agree to our{" "}
-              <span style={{ color: "#7c5cfc" }} className="font-medium">Terms of Service</span> and{" "}
-              <span style={{ color: "#7c5cfc" }} className="font-medium">Privacy Policy</span>
-            </p>
-          </div>
+        <div className="fs-fade-down">
+          <h1 className="text-2xl font-bold mb-1" style={{ color: "var(--fs-text)" }}>Create Account</h1>
+          <p className="text-sm mb-6" style={{ color: "var(--fs-text-2)" }}>Join the FaithStream community</p>
         </div>
+
+        <div className="flex flex-col gap-3 mb-4 fs-stagger">
+          {fields.map((f) => {
+            const isPw = f.type === "password";
+            const error = signupErrors[f.key];
+            return (
+              <div key={f.label}>
+                <label className="text-xs font-semibold mb-1 block" style={{ color: "var(--fs-text-2)" }}>{f.label}</label>
+                <div className="relative">
+                  <input
+                    value={signupValues[f.key]}
+                    onChange={(event) => {
+                      const value = event.target.value;
+                      setSignupValues((current) => ({ ...current, [f.key]: value }));
+                      setSignupErrors((current) => ({ ...current, [f.key]: undefined }));
+                    }}
+                    type={isPw && showPw ? "text" : f.type}
+                    placeholder={f.placeholder}
+                    className="w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all"
+                    style={{ borderColor: error ? "#ef4444" : "var(--fs-border)", background: "var(--fs-input-bg)", color: "var(--fs-text)" }}
+                    aria-invalid={Boolean(error)}
+                    aria-describedby={error ? `${f.key}-error` : undefined}
+                    onFocus={(e) => {
+                      e.target.style.borderColor = "#7c5cfc";
+                      e.target.style.boxShadow = "0 0 0 4px rgba(124,92,252,0.14)";
+                    }}
+                    onBlur={(e) => {
+                      e.target.style.borderColor = error ? "#ef4444" : "var(--fs-border)";
+                      e.target.style.boxShadow = "none";
+                    }}
+                  />
+                  {isPw && f.label === "Password" && (
+                    <button
+                      type="button"
+                      onClick={() => setShowPw((s) => !s)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold fs-press"
+                      style={{ color: "#7c5cfc" }}
+                    >
+                      {showPw ? "Hide" : "Show"}
+                    </button>
+                  )}
+                </div>
+                {error && (
+                  <p id={`${f.key}-error`} role="alert" className="mt-1 text-[11px] font-medium" style={{ color: "#ef4444" }}>
+                    {error}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-3 my-2 fs-fade-in fs-delay-3">
+          <div className="flex-1 h-px" style={{ background: "var(--fs-border)" }} />
+          <span className="text-xs" style={{ color: "var(--fs-text-3)" }}>or</span>
+          <div className="flex-1 h-px" style={{ background: "var(--fs-border)" }} />
+        </div>
+
+        <div className="flex flex-col gap-3 mb-4 fs-fade-up fs-delay-3">
+          <SocialButton icon="G" label="Continue with Google" />
+          <SocialButton icon="" apple label="Continue with Apple" />
+        </div>
+
+        <p className="text-xs text-center mb-4 fs-fade-in fs-delay-4" style={{ color: "var(--fs-text-3)" }}>
+          By continuing you agree to our{" "}
+          <span style={{ color: "#7c5cfc" }} className="font-medium">Terms of Service</span> and{" "}
+          <span style={{ color: "#7c5cfc" }} className="font-medium">Privacy Policy</span>
+        </p>
 
         <button
           onClick={submitSignup}
