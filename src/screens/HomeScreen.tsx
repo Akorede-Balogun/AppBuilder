@@ -1,6 +1,6 @@
 import { useRef, useState } from "react";
 import { useUser } from "../user";
-import MiniVideo, { videoForTitle } from "../components/MiniVideo";
+import MiniVideo, { stockVideoAt, videoForTitle } from "../components/MiniVideo";
 
 interface Props {
   onVideoPress: () => void;
@@ -236,7 +236,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
               className="featured-card group relative w-full rounded-3xl overflow-hidden fs-scale-in fs-press"
               style={{ aspectRatio: "16/9", boxShadow: "0 20px 45px rgba(124,92,252,0.35)", border: "1px solid rgba(124,92,252,0.35)" }}
             >
-              <MiniVideo src={videoForTitle(FEATURED.title)} poster={FEATURED.img} title={FEATURED.title} duration={FEATURED.duration} onOpen={onVideoPress} />
+              <MiniVideo src={stockVideoAt(0)} poster={FEATURED.img} title={FEATURED.title} duration={FEATURED.duration} onOpen={onVideoPress} />
               <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,6,26,0.92) 35%, rgba(10,6,26,0.15) 100%)", pointerEvents: "none" }} />
               <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white" style={{ pointerEvents: "none" }}>
                 <span className="inline-block text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-2" style={{ background: "#f5c518", color: "#3a2a00" }}>★ FEATURED</span>
@@ -253,7 +253,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
             <SectionHeader title="Recommended for you" onSeeAll={onVideoPress} />
             <div className="video-rail recommended-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
               {VIDEOS.slice(0, 4).map((v, i) => (
-                <HorizontalVideoCard key={i} video={v} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
+                <HorizontalVideoCard key={i} video={v} mediaIndex={i + 1} onPress={onVideoPress} liked={liked.has(i)} saved={saved.has(i)} onLike={() => toggleLike(i)} onSave={() => toggleSave(i)} />
               ))}
             </div>
           </section>
@@ -273,7 +273,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
             <SectionHeader title="Trending Now 🔥" onSeeAll={onVideoPress} />
             <div className="trending-grid flex flex-col gap-4 px-5 fs-stagger">
               {VIDEOS.slice(1, 4).map((v, i) => (
-                <ListVideoCard key={i} video={v} onPress={onVideoPress} index={i + 1} />
+                <ListVideoCard key={i} video={v} mediaIndex={i + 5} onPress={onVideoPress} index={i + 1} />
               ))}
             </div>
           </section>
@@ -283,7 +283,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
             <SectionHeader title="Live Now 🔴" onSeeAll={() => setActiveCategory("Live")} />
             <div className="video-rail live-rail flex gap-3 px-5 pb-1 overflow-x-auto scrollbar-hide fs-stagger">
               {LIVE_NOW.map((v, i) => (
-                <LiveCard key={i} video={v} onPress={onVideoPress} />
+                <LiveCard key={i} video={v} mediaIndex={i + 8} onPress={onVideoPress} />
               ))}
             </div>
           </section>
@@ -312,7 +312,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
           <SectionHeader title="Live right now 🔴" />
           <div className="grid grid-cols-1 gap-4 px-5 fs-stagger">
             {LIVE_NOW.map((v, i) => (
-              <LiveWideCard key={i} video={v} onPress={onVideoPress} />
+              <LiveWideCard key={i} video={v} mediaIndex={i + 11} onPress={onVideoPress} />
             ))}
           </div>
         </section>
@@ -325,6 +325,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
                 key={i}
                 video={v}
                 onPress={onVideoPress}
+                mediaIndex={i + 14}
                 audioOnly={activeCategory === "Music" || activeCategory === "Podcasts"}
               />
             ))}
@@ -358,14 +359,15 @@ function SectionHeader({ title, onSeeAll }: { title: string; onSeeAll?: () => vo
   );
 }
 
-function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
+function HorizontalVideoCard({ video, mediaIndex, onPress, liked, saved, onLike, onSave }: {
   video: typeof VIDEOS[0]; onPress: () => void;
+  mediaIndex: number;
   liked: boolean; saved: boolean; onLike: () => void; onSave: () => void;
 }) {
   return (
     <div className="horizontal-video-card flex-shrink-0 rounded-2xl overflow-hidden shadow-sm border fs-press" style={{ width: 200, borderColor: "var(--fs-border-soft)", background: "var(--fs-card)" }}>
       <MiniVideo
-        src={videoForTitle(video.title)}
+        src={stockVideoAt(mediaIndex)}
         poster={video.img}
         title={video.title}
         duration={video.duration}
@@ -393,12 +395,12 @@ function HorizontalVideoCard({ video, onPress, liked, saved, onLike, onSave }: {
   );
 }
 
-function ListVideoCard({ video, onPress, index }: { video: typeof VIDEOS[0]; onPress: () => void; index: number }) {
+function ListVideoCard({ video, mediaIndex, onPress, index }: { video: typeof VIDEOS[0]; mediaIndex: number; onPress: () => void; index: number }) {
   return (
     <div className="flex items-start gap-3 w-full text-left fs-press">
       <span className="text-2xl font-black mt-1" style={{ color: "var(--fs-text-3)", opacity: 0.7, minWidth: 28, textAlign: "right" }}>{index}</span>
       <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 110, height: 62 }}>
-        <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
+        <MiniVideo src={stockVideoAt(mediaIndex)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
       </div>
       <button onClick={onPress} className="flex-1 min-w-0 text-left">
         <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{video.title}</p>
@@ -409,11 +411,11 @@ function ListVideoCard({ video, onPress, index }: { video: typeof VIDEOS[0]; onP
   );
 }
 
-function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
+function LiveCard({ video, mediaIndex, onPress }: { video: typeof VIDEOS[0]; mediaIndex: number; onPress: () => void }) {
   return (
     <div className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm fs-press" style={{ width: 160 }}>
       <div className="relative" style={{ aspectRatio: "16/9" }}>
-        <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
+        <MiniVideo src={stockVideoAt(mediaIndex)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
         <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)", pointerEvents: "none" }} />
         <div className="absolute bottom-0 left-0 right-0 p-2 text-white" style={{ pointerEvents: "none" }}>
           <p className="text-[11px] font-semibold leading-tight line-clamp-1">{video.title}</p>
@@ -424,9 +426,10 @@ function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => 
   );
 }
 
-function GridVideoCard({ video, onPress, audioOnly = false }: {
+function GridVideoCard({ video, onPress, mediaIndex = 0, audioOnly = false }: {
   video: typeof VIDEOS[0];
   onPress: () => void;
+  mediaIndex?: number;
   audioOnly?: boolean;
 }) {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -477,7 +480,7 @@ function GridVideoCard({ video, onPress, audioOnly = false }: {
             <span className="mini-video-duration">{video.duration}</span>
           </>
         ) : (
-          <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
+          <MiniVideo src={stockVideoAt(mediaIndex)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
         )}
       </div>
       <button onClick={audioOnly ? toggleAudio : onPress} className="w-full p-2.5 flex items-start gap-2 text-left">
@@ -492,10 +495,10 @@ function GridVideoCard({ video, onPress, audioOnly = false }: {
   );
 }
 
-function LiveWideCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => void }) {
+function LiveWideCard({ video, mediaIndex, onPress }: { video: typeof VIDEOS[0]; mediaIndex: number; onPress: () => void }) {
   return (
     <div className="relative w-full rounded-2xl overflow-hidden fs-press" style={{ aspectRatio: "16/9", border: "1px solid var(--fs-border-soft)" }}>
-      <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
+      <MiniVideo src={stockVideoAt(mediaIndex)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
       <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)", pointerEvents: "none" }} />
       <div className="absolute bottom-0 left-0 right-0 p-4 text-left text-white" style={{ pointerEvents: "none" }}>
         <p className="text-sm font-bold leading-tight">{video.title}</p>

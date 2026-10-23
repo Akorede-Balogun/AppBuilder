@@ -1,6 +1,6 @@
 import { useState, useRef } from "react";
 import { useUser } from "../user";
-import MiniVideo, { FALLBACK_VIDEO, STOCK_VIDEOS, videoForTitle } from "../components/MiniVideo";
+import MiniVideo, { FALLBACK_VIDEO, STOCK_VIDEOS, stockVideoAt } from "../components/MiniVideo";
 
 interface Props {
   onBack: () => void;
@@ -344,7 +344,7 @@ export default function VideoScreen({ onBack }: Props) {
               {RELATED.map((v, i) => (
                 <div key={i} className="flex gap-3 items-start">
                   <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
-                    <MiniVideo src={videoForTitle(v.title)} poster={v.img} title={v.title} duration={v.duration} />
+                    <MiniVideo src={stockVideoAt(i + 6)} poster={v.img} title={v.title} duration={v.duration} />
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{v.title}</p>

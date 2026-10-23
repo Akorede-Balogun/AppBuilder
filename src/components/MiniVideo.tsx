@@ -13,7 +13,24 @@ export const STOCK_VIDEOS = [
   "https://assets.mixkit.co/videos/48540/48540-360.mp4",
   "https://assets.mixkit.co/videos/22711/22711-360.mp4",
   "https://assets.mixkit.co/videos/22712/22712-360.mp4",
+  "https://assets.mixkit.co/videos/12489/12489-360.mp4",
+  "https://assets.mixkit.co/videos/22707/22707-360.mp4",
+  "https://assets.mixkit.co/videos/19490/19490-360.mp4",
+  "https://assets.mixkit.co/videos/22719/22719-360.mp4",
+  "https://assets.mixkit.co/videos/22721/22721-360.mp4",
+  "https://assets.mixkit.co/videos/22727/22727-360.mp4",
+  "https://assets.mixkit.co/videos/22710/22710-360.mp4",
+  "https://assets.mixkit.co/videos/33935/33935-360.mp4",
+  "https://assets.mixkit.co/videos/22715/22715-360.mp4",
+  "https://assets.mixkit.co/videos/22717/22717-360.mp4",
+  "https://assets.mixkit.co/videos/22723/22723-360.mp4",
+  "https://assets.mixkit.co/videos/22724/22724-360.mp4",
+  "https://assets.mixkit.co/videos/46785/46785-360.mp4",
 ];
+
+export function stockVideoAt(index: number) {
+  return STOCK_VIDEOS[((index % STOCK_VIDEOS.length) + STOCK_VIDEOS.length) % STOCK_VIDEOS.length];
+}
 
 export function videoForTitle(title: string) {
   const value = Array.from(title).reduce((sum, character) => sum + character.charCodeAt(0), 0);

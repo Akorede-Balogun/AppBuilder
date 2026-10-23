@@ -1,5 +1,5 @@
 import { useState } from "react";
-import MiniVideo, { videoForTitle } from "../components/MiniVideo";
+import MiniVideo, { stockVideoAt } from "../components/MiniVideo";
 
 interface Props {
   onVideoPress: () => void;
@@ -141,7 +141,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
           {TRENDING.map((v, i) => (
             <div key={i} className="flex gap-3 items-start text-left fs-press">
               <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
-                <MiniVideo src={videoForTitle(v.title)} poster={v.img} title={v.title} duration={v.duration} onOpen={onVideoPress} />
+                <MiniVideo src={stockVideoAt(i + 18)} poster={v.img} title={v.title} duration={v.duration} onOpen={onVideoPress} />
               </div>
               <button onClick={onVideoPress} className="flex-1 text-left">
                 <p className="text-sm font-semibold leading-snug" style={{ color: "var(--fs-text)" }}>{v.title}</p>

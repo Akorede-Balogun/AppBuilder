@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useUser, initialsOf } from "../user";
-import MiniVideo, { videoForTitle } from "../components/MiniVideo";
+import MiniVideo, { stockVideoAt } from "../components/MiniVideo";
 
 interface Props {
   onVideoPress: () => void;
@@ -119,7 +119,13 @@ export default function ProfileScreen({ onVideoPress }: Props) {
       <div className="profile-video-grid grid grid-cols-3 md:grid-cols-4 xl:grid-cols-5 gap-0.5 flex-1 fs-stagger">
         {visibleVideos.map((v, i) => (
           <div key={`${activeTab}-${i}`} className="relative fs-press" style={{ aspectRatio: activeTab === "Shorts" ? "9/16" : "16/10" }}>
-            <MiniVideo src={videoForTitle(v.title)} poster={v.img} title={v.title} duration={v.duration} onOpen={onVideoPress} />
+            <MiniVideo
+              src={stockVideoAt(i + PROFILE_TABS.indexOf(activeTab) * 6)}
+              poster={v.img}
+              title={v.title}
+              duration={v.duration}
+              onOpen={onVideoPress}
+            />
             <span className="absolute bottom-2 left-2 text-white text-[10px] font-semibold" style={{ pointerEvents: "none", zIndex: 3 }}>{v.views} views</span>
           </div>
         ))}

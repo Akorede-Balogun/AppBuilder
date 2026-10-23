@@ -7,7 +7,7 @@ import ChatScreen from "./screens/ChatScreen";
 import ProfileScreen from "./screens/ProfileScreen";
 import CreateScreen from "./screens/CreateScreen";
 import BottomNav from "./components/BottomNav";
-import MiniVideo, { videoForTitle } from "./components/MiniVideo";
+import MiniVideo, { stockVideoAt } from "./components/MiniVideo";
 import { ThemeProvider, ThemeToggle, useTheme } from "./theme";
 import { UserProvider } from "./user";
 
@@ -111,7 +111,7 @@ function AppShell() {
               </div>
               <div className="desktop-live-card fs-press">
                 <MiniVideo
-                  src={videoForTitle("Sunday Live Service")}
+                  src={stockVideoAt(20)}
                   poster="https://images.unsplash.com/photo-1769755409781-9e8924c57362?w=640&h=420&fit=crop&auto=format"
                   title="Sunday Live Service"
                   badge="LIVE"
