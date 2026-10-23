@@ -37,6 +37,7 @@ export default function MiniVideo({
 }: MiniVideoProps) {
   const rootRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const manuallyPausedRef = useRef(false);
   const [muted, setMuted] = useState(true);
   const [playing, setPlaying] = useState(false);
   const [source, setSource] = useState(src);
@@ -55,11 +56,14 @@ export default function MiniVideo({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
-          video.muted = true;
-          setMuted(true);
-          video.play().catch(() => setPlaying(false));
+          if (!manuallyPausedRef.current) {
+            video.muted = true;
+            setMuted(true);
+            video.play().catch(() => setPlaying(false));
+          }
         } else {
           video.pause();
+          manuallyPausedRef.current = false;
         }
       },
       { threshold: [0, 0.55, 1] },
@@ -69,13 +73,21 @@ export default function MiniVideo({
     return () => observer.disconnect();
   }, [source]);
 
-  const togglePlayback = () => {
+  const togglePlayback = async () => {
     const video = videoRef.current;
     if (!video) return;
     if (video.paused) {
-      video.play().catch(() => setPlaying(false));
+      manuallyPausedRef.current = false;
+      try {
+        await video.play();
+        setPlaying(true);
+      } catch {
+        setPlaying(false);
+      }
     } else {
+      manuallyPausedRef.current = true;
       video.pause();
+      setPlaying(false);
     }
   };
 
@@ -109,6 +121,7 @@ export default function MiniVideo({
           loop
           playsInline
           preload="metadata"
+          onClick={togglePlayback}
           onPlay={() => setPlaying(true)}
           onPause={() => setPlaying(false)}
           onError={handleError}
@@ -124,7 +137,10 @@ export default function MiniVideo({
       <button
         type="button"
         className="mini-video-play fs-press"
-        onClick={togglePlayback}
+        onClick={(event) => {
+          event.stopPropagation();
+          togglePlayback();
+        }}
         aria-label={playing ? `Pause ${title}` : `Play ${title}`}
       >
         {playing ? (
@@ -142,7 +158,10 @@ export default function MiniVideo({
       <button
         type="button"
         className="mini-video-sound fs-press"
-        onClick={toggleSound}
+        onClick={(event) => {
+          event.stopPropagation();
+          toggleSound();
+        }}
         aria-label={muted ? `Turn sound on for ${title}` : `Mute ${title}`}
       >
         {muted ? (
@@ -162,7 +181,10 @@ export default function MiniVideo({
         <button
           type="button"
           className="mini-video-open fs-press"
-          onClick={onOpen}
+          onClick={(event) => {
+            event.stopPropagation();
+            onOpen();
+          }}
           aria-label={`Open ${title}`}
         >
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

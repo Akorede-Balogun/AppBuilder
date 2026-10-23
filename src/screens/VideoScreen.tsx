@@ -148,23 +148,34 @@ export default function VideoScreen({ onBack }: Props) {
 
           {/* Center play btn */}
           <div className="flex items-center justify-center">
-            <div
+            <button
+              type="button"
+              onClick={(event) => {
+                event.stopPropagation();
+                togglePlayback();
+              }}
+              aria-label={playing ? "Pause video" : "Play video"}
               className="relative w-16 h-16 rounded-full flex items-center justify-center transition-all duration-300"
               style={{
                 background: "rgba(124,92,252,0.85)",
                 boxShadow: "0 10px 30px rgba(124,92,252,0.5)",
-                transform: playing ? "scale(0.82)" : "scale(1)",
-                opacity: playing ? 0 : 1,
+                transform: playing ? "scale(0.72)" : "scale(1)",
+                opacity: playing ? 0.22 : 1,
               }}
             >
-              {!playing && (
+              {playing ? (
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
+                </svg>
+              ) : (
                 <>
                   <span className="absolute inset-0 rounded-full" style={{ border: "2px solid rgba(124,92,252,0.6)", animation: "fs-ring 1.8s ease-out infinite" }} />
                   <span className="absolute inset-0 rounded-full" style={{ border: "2px solid rgba(124,92,252,0.4)", animation: "fs-ring 1.8s ease-out infinite", animationDelay: "0.6s" }} />
                   <svg className="fs-scale-in" width="26" height="26" viewBox="0 0 24 24" fill="#fff"><polygon points="5,3 19,12 5,21" /></svg>
                 </>
               )}
-            </div>
+            </button>
           </div>
 
           {/* Bottom controls */}

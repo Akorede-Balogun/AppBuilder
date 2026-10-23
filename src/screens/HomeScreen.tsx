@@ -237,7 +237,7 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
               style={{ aspectRatio: "16/9", boxShadow: "0 20px 45px rgba(124,92,252,0.35)", border: "1px solid rgba(124,92,252,0.35)" }}
             >
               <MiniVideo src={videoForTitle(FEATURED.title)} poster={FEATURED.img} title={FEATURED.title} duration={FEATURED.duration} onOpen={onVideoPress} />
-              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,6,26,0.92) 35%, rgba(10,6,26,0.15) 100%)" }} />
+              <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(10,6,26,0.92) 35%, rgba(10,6,26,0.15) 100%)", pointerEvents: "none" }} />
               <div className="absolute bottom-0 left-0 right-0 p-5 text-left text-white" style={{ pointerEvents: "none" }}>
                 <span className="inline-block text-[10px] font-bold tracking-widest px-2.5 py-1 rounded-full mb-2" style={{ background: "#f5c518", color: "#3a2a00" }}>★ FEATURED</span>
                 <p className="font-extrabold text-xl leading-snug">{FEATURED.title}</p>
@@ -399,7 +399,7 @@ function LiveCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: () => 
     <div className="flex-shrink-0 rounded-2xl overflow-hidden shadow-sm fs-press" style={{ width: 160 }}>
       <div className="relative" style={{ aspectRatio: "16/9" }}>
         <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
-        <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)" }} />
+        <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 60%)", pointerEvents: "none" }} />
         <div className="absolute bottom-0 left-0 right-0 p-2 text-white" style={{ pointerEvents: "none" }}>
           <p className="text-[11px] font-semibold leading-tight line-clamp-1">{video.title}</p>
           <p className="text-[10px] text-white/70">{video.views}</p>
@@ -431,7 +431,7 @@ function LiveWideCard({ video, onPress }: { video: typeof VIDEOS[0]; onPress: ()
   return (
     <div className="relative w-full rounded-2xl overflow-hidden fs-press" style={{ aspectRatio: "16/9", border: "1px solid var(--fs-border-soft)" }}>
       <MiniVideo src={videoForTitle(video.title)} poster={video.img} title={video.title} badge="LIVE" onOpen={onPress} />
-      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)" }} />
+      <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 55%)", pointerEvents: "none" }} />
       <div className="absolute bottom-0 left-0 right-0 p-4 text-left text-white" style={{ pointerEvents: "none" }}>
         <p className="text-sm font-bold leading-tight">{video.title}</p>
         <p className="text-xs text-white/80 mt-0.5">{video.creator} • {video.views}</p>
