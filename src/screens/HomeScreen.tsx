@@ -258,6 +258,16 @@ export default function HomeScreen({ onVideoPress, onProfilePress }: Props) {
             </div>
           </section>
 
+          {/* Music is intentionally separate from autoplay video feeds. */}
+          <section className="mb-6">
+            <SectionHeader title="FaithStream Music" onSeeAll={() => setActiveCategory("Music")} />
+            <div className="music-preview-grid grid grid-cols-2 gap-3 px-5 fs-stagger">
+              {SECTION_VIDEOS.Music.slice(0, 2).map((track, i) => (
+                <GridVideoCard key={i} video={track} onPress={onVideoPress} audioOnly />
+              ))}
+            </div>
+          </section>
+
           {/* Trending */}
           <section className="mb-6">
             <SectionHeader title="Trending Now 🔥" onSeeAll={onVideoPress} />
