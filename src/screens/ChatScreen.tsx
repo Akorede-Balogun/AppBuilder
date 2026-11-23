@@ -14,7 +14,13 @@ const CONVERSATIONS = [
   { name: "Pastor Michael Smith", last: "Thank you for your support 🙏", time: "May 9", unread: 0, avatar: "PM", color: "#ef4444", online: false },
 ];
 
-const MESSAGES = [
+type Message = {
+  from: "me" | "other";
+  text: string;
+  time: string;
+};
+
+const MESSAGES: Message[] = [
   { from: "other", text: "Don't forget about our upcoming worship night this Sunday!", time: "9:30 AM" },
   { from: "other", text: "We'd love to see the whole community there 🙏", time: "9:31 AM" },
   { from: "me", text: "We'll definitely be there! Can we bring some friends along?", time: "9:35 AM" },
@@ -23,7 +29,14 @@ const MESSAGES = [
   { from: "other", text: "God bless you too! Looking forward to it ✝️", time: "9:41 AM" },
 ];
 
-type Message = (typeof MESSAGES)[number];
+const INITIAL_MESSAGES_BY_CHAT: Record<number, Message[]> = Object.fromEntries(
+  CONVERSATIONS.map((conversation, index) => [
+    index,
+    index === 0
+      ? MESSAGES
+      : [{ from: "other", text: conversation.last, time: conversation.time }],
+  ]),
+);
 
 export default function ChatScreen() {
   const { theme, toggleTheme } = useTheme();
@@ -31,10 +44,13 @@ export default function ChatScreen() {
   const [searchValue, setSearchValue] = useState("");
   const [openChat, setOpenChat] = useState<number | null>(null);
   const [messageText, setMessageText] = useState("");
-  const [messages, setMessages] = useState<Message[]>(MESSAGES);
-  const [isReplying, setIsReplying] = useState(false);
-  const [replyError, setReplyError] = useState("");
+  const [messagesByChat, setMessagesByChat] = useState<Record<number, Message[]>>(INITIAL_MESSAGES_BY_CHAT);
+  const [replyingChats, setReplyingChats] = useState<Record<number, boolean>>({});
+  const [replyErrors, setReplyErrors] = useState<Record<number, string>>({});
   const messageEndRef = useRef<HTMLDivElement>(null);
+  const messages = openChat === null ? [] : messagesByChat[openChat] ?? [];
+  const isReplying = openChat === null ? false : Boolean(replyingChats[openChat]);
+  const replyError = openChat === null ? "" : replyErrors[openChat] ?? "";
 
   useEffect(() => {
     messageEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
@@ -44,18 +60,22 @@ export default function ChatScreen() {
     const text = messageText.trim();
     if (!text || isReplying || openChat === null) return;
 
-    const nextMessages: Message[] = [...messages, { from: "me", text, time: "Now" }];
-    setMessages(nextMessages);
+    const chatIndex = openChat;
+    const nextMessages: Message[] = [
+      ...(messagesByChat[chatIndex] ?? []),
+      { from: "me", text, time: "Now" },
+    ];
+    setMessagesByChat((current) => ({ ...current, [chatIndex]: nextMessages }));
     setMessageText("");
-    setReplyError("");
-    setIsReplying(true);
+    setReplyErrors((current) => ({ ...current, [chatIndex]: "" }));
+    setReplyingChats((current) => ({ ...current, [chatIndex]: true }));
 
     try {
       const response = await fetch("/api/chat-reply", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          contactName: CONVERSATIONS[openChat].name,
+          contactName: CONVERSATIONS[chatIndex].name,
           messages: nextMessages.slice(-20).map((message) => ({
             role: message.from === "me" ? "user" : "assistant",
             content: message.text,
@@ -71,14 +91,20 @@ export default function ChatScreen() {
         throw new Error(result.error?.message || "The AI could not reply right now.");
       }
 
-      setMessages((current) => [
+      setMessagesByChat((current) => ({
         ...current,
-        { from: "other", text: result.reply as string, time: "Now" },
-      ]);
+        [chatIndex]: [
+          ...(current[chatIndex] ?? []),
+          { from: "other", text: result.reply as string, time: "Now" },
+        ],
+      }));
     } catch (error) {
-      setReplyError(error instanceof Error ? error.message : "The AI could not reply right now.");
+      setReplyErrors((current) => ({
+        ...current,
+        [chatIndex]: error instanceof Error ? error.message : "The AI could not reply right now.",
+      }));
     } finally {
-      setIsReplying(false);
+      setReplyingChats((current) => ({ ...current, [chatIndex]: false }));
     }
   };
 
@@ -164,7 +190,17 @@ export default function ChatScreen() {
           {replyError && (
             <div className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700" role="alert">
               <span>{replyError}</span>
-              <button type="button" className="font-semibold" onClick={() => setReplyError("")}>Dismiss</button>
+              <button
+                type="button"
+                className="font-semibold"
+                onClick={() => {
+                  if (openChat !== null) {
+                    setReplyErrors((current) => ({ ...current, [openChat]: "" }));
+                  }
+                }}
+              >
+                Dismiss
+              </button>
             </div>
           )}
           <div className="flex items-center gap-3">

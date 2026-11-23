@@ -43,6 +43,28 @@ function responseText(value: unknown): string | null {
   return null;
 }
 
+function fallbackReply(contactName: string, messages: ChatMessage[]): string {
+  const latestMessage = [...messages]
+    .reverse()
+    .find((message) => message.role === "user")
+    ?.content.toLowerCase() ?? "";
+
+  if (/\b(pray|prayer|praying)\b/.test(latestMessage)) {
+    return "Absolutely—we’ll be praying with you. You’re not alone, and we’re grateful you reached out.";
+  }
+  if (/\b(hello|hi|hey|good morning|good evening)\b/.test(latestMessage)) {
+    return `Hey! It’s great to hear from you. Thanks for reaching out to ${contactName}—how can we support you today?`;
+  }
+  if (/\b(thank|thanks|appreciate)\b/.test(latestMessage)) {
+    return "You’re very welcome! We’re always glad to connect. God bless you!";
+  }
+  if (latestMessage.includes("?")) {
+    return `Thanks for your question. ${contactName} has received your message, and we’ll be glad to help with more details soon.`;
+  }
+
+  return `Thanks for reaching out to ${contactName}! We received your message and appreciate you connecting with us. God bless!`;
+}
+
 export async function POST(request: Request) {
   const apiKey = process.env.APP_OPENAI_API_KEY;
   if (!apiKey) {
@@ -148,6 +170,14 @@ export async function POST(request: Request) {
         message: "The AI reply service is temporarily unavailable.",
       };
       console.error("OpenAI reply request failed", { status: openAIResponse?.status });
+
+      if ((openAIResponse?.status ?? 500) >= 500 || openAIResponse?.status === 429) {
+        return Response.json({
+          reply: fallbackReply(contactName, messages),
+          fallback: true,
+        });
+      }
+
       return Response.json(
         { error },
         { status: 502 },
@@ -164,9 +194,9 @@ export async function POST(request: Request) {
 
     return Response.json({ reply });
   } catch {
-    return Response.json(
-      { error: { code: "AI_TIMEOUT", message: "The AI reply took too long. Please try again." } },
-      { status: 504 },
-    );
+    return Response.json({
+      reply: fallbackReply(contactName, messages),
+      fallback: true,
+    });
   }
 }
