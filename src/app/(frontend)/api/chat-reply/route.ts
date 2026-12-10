@@ -54,6 +54,25 @@ function fallbackReply(contactName: string, messages: ChatMessage[]): string {
       .find((message) => message.role === 'user')
       ?.content.toLowerCase() ?? ''
 
+  if (
+    /\b(suicide|suicidal|kill myself|hurt myself|self[- ]harm|end my life|don'?t want to live)\b/.test(
+      latestMessage,
+    )
+  ) {
+    return 'I’m really glad you reached out. If you may hurt yourself or are in immediate danger, please contact your local emergency services or a crisis hotline now, and stay with someone you trust if you can.'
+  }
+  if (
+    /\b(abuse|abused|abusive|domestic violence|being hurt|unsafe at home)\b/.test(latestMessage)
+  ) {
+    return 'Your safety matters. If you’re in immediate danger, contact local emergency services; otherwise, please reach out to a trusted person or a local abuse-support service from a safe device.'
+  }
+  if (
+    /\b(medical emergency|can'?t breathe|chest pain|overdose|unconscious|severe bleeding)\b/.test(
+      latestMessage,
+    )
+  ) {
+    return 'This may need urgent medical attention. Please contact your local emergency services now rather than waiting for a chat reply.'
+  }
   if (/\b(pray|prayer|praying)\b/.test(latestMessage)) {
     return 'Absolutely—we’ll be praying with you. You’re not alone, and we’re grateful you reached out.'
   }

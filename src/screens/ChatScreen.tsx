@@ -125,6 +125,7 @@ export default function ChatScreen({ onThreadChange }: Props) {
   const [replyErrors, setReplyErrors] = useState<Record<number, string>>({})
   const [readChats, setReadChats] = useState<Set<number>>(new Set())
   const messageEndRef = useRef<HTMLDivElement>(null)
+  const sendingChatsRef = useRef<Set<number>>(new Set())
   const messages = openChat === null ? [] : (messagesByChat[openChat] ?? [])
   const messageText = openChat === null ? '' : (draftsByChat[openChat] ?? '')
   const isReplying = openChat === null ? false : Boolean(replyingChats[openChat])
@@ -136,14 +137,18 @@ export default function ChatScreen({ onThreadChange }: Props) {
 
   useEffect(() => {
     onThreadChange?.(openChat !== null)
-    return () => onThreadChange?.(false)
   }, [onThreadChange, openChat])
+
+  useEffect(() => () => onThreadChange?.(false), [onThreadChange])
 
   const sendMessage = async () => {
     const text = messageText.trim()
-    if (!text || isReplying || openChat === null) return
+    if (!text || isReplying || openChat === null || sendingChatsRef.current.has(openChat)) {
+      return
+    }
 
     const chatIndex = openChat
+    sendingChatsRef.current.add(chatIndex)
     const nextMessages: Message[] = [
       ...(messagesByChat[chatIndex] ?? []),
       { from: 'me', text, time: 'Now' },
@@ -187,6 +192,7 @@ export default function ChatScreen({ onThreadChange }: Props) {
         [chatIndex]: error instanceof Error ? error.message : 'The AI could not reply right now.',
       }))
     } finally {
+      sendingChatsRef.current.delete(chatIndex)
       setReplyingChats((current) => ({ ...current, [chatIndex]: false }))
     }
   }
