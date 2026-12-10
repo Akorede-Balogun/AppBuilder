@@ -254,8 +254,8 @@ export default function VideoScreen({ onBack }: Props) {
           {/* Creator */}
           <div className="fs-fade-up flex items-center gap-3 mb-4">
             <div className="w-12 h-12 rounded-full flex items-center justify-center text-white font-bold" style={{ background: "#7c5cfc" }}>GC</div>
-            <div className="flex-1">
-              <p className="font-semibold text-sm" style={{ color: "var(--fs-text)" }}>Grace Community Church</p>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-semibold text-sm" style={{ color: "var(--fs-text)" }}>Grace Community Church</p>
               <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>128K subscribers</p>
             </div>
             <button
@@ -343,10 +343,10 @@ export default function VideoScreen({ onBack }: Props) {
             <div className="fs-stagger flex flex-col gap-3">
               {RELATED.map((v, i) => (
                 <div key={i} className="flex gap-3 items-start">
-                  <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
+                  <div className="related-video-thumb relative rounded-xl overflow-hidden flex-shrink-0">
                     <MiniVideo src={stockVideoAt(i + 6)} poster={v.img} title={v.title} duration={v.duration} />
                   </div>
-                  <div className="flex-1">
+                  <div className="min-w-0 flex-1">
                     <p className="text-sm font-semibold leading-snug line-clamp-2" style={{ color: "var(--fs-text)" }}>{v.title}</p>
                     <p className="text-xs mt-0.5" style={{ color: "var(--fs-text-3)" }}>{v.creator}</p>
                     <p className="text-xs" style={{ color: "var(--fs-text-3)" }}>{v.views} views</p>

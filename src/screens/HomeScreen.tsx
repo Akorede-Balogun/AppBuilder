@@ -400,7 +400,7 @@ function ListVideoCard({ video, mediaIndex, onPress, index }: { video: typeof VI
   return (
     <div className="flex items-start gap-3 w-full text-left fs-press">
       <span className="text-2xl font-black mt-1" style={{ color: "var(--fs-text-3)", opacity: 0.7, minWidth: 28, textAlign: "right" }}>{index}</span>
-      <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 110, height: 62 }}>
+      <div className="trending-video-thumb relative rounded-xl overflow-hidden flex-shrink-0">
         <MiniVideo src={stockVideoAt(mediaIndex)} poster={video.img} title={video.title} duration={video.duration} onOpen={onPress} />
       </div>
       <button onClick={onPress} className="flex-1 min-w-0 text-left">

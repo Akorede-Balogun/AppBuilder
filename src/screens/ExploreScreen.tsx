@@ -140,7 +140,7 @@ export default function ExploreScreen({ onVideoPress }: Props) {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 fs-stagger">
           {TRENDING.map((v, i) => (
             <div key={i} className="flex gap-3 items-start text-left fs-press">
-              <div className="relative rounded-xl overflow-hidden flex-shrink-0" style={{ width: 130, height: 73 }}>
+              <div className="explore-video-thumb relative rounded-xl overflow-hidden flex-shrink-0">
                 <MiniVideo src={stockVideoAt(i + 18)} poster={v.img} title={v.title} duration={v.duration} onOpen={onVideoPress} />
               </div>
               <button onClick={onVideoPress} className="flex-1 text-left">

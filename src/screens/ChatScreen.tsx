@@ -2,6 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import { useTheme } from '../theme'
 
 const CHAT_TABS = ['All', 'Unread', 'Groups', 'Churches']
+const MAX_MESSAGE_LENGTH = 2_000
+
+type Props = {
+  onThreadChange?: (isOpen: boolean) => void
+}
 
 const CONVERSATIONS = [
   {
@@ -108,7 +113,7 @@ const INITIAL_MESSAGES_BY_CHAT: Record<number, Message[]> = Object.fromEntries(
   ]),
 )
 
-export default function ChatScreen() {
+export default function ChatScreen({ onThreadChange }: Props) {
   const { theme, toggleTheme } = useTheme()
   const [activeTab, setActiveTab] = useState('All')
   const [searchValue, setSearchValue] = useState('')
@@ -118,6 +123,7 @@ export default function ChatScreen() {
     useState<Record<number, Message[]>>(INITIAL_MESSAGES_BY_CHAT)
   const [replyingChats, setReplyingChats] = useState<Record<number, boolean>>({})
   const [replyErrors, setReplyErrors] = useState<Record<number, string>>({})
+  const [readChats, setReadChats] = useState<Set<number>>(new Set())
   const messageEndRef = useRef<HTMLDivElement>(null)
   const messages = openChat === null ? [] : (messagesByChat[openChat] ?? [])
   const messageText = openChat === null ? '' : (draftsByChat[openChat] ?? '')
@@ -127,6 +133,11 @@ export default function ChatScreen() {
   useEffect(() => {
     messageEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [messages, isReplying])
+
+  useEffect(() => {
+    onThreadChange?.(openChat !== null)
+    return () => onThreadChange?.(false)
+  }, [onThreadChange, openChat])
 
   const sendMessage = async () => {
     const text = messageText.trim()
@@ -180,17 +191,25 @@ export default function ChatScreen() {
     }
   }
 
-  const visibleConversations = CONVERSATIONS.filter((conversation) => {
-    const matchesSearch = `${conversation.name} ${conversation.last}`
+  const visibleConversationIndexes = CONVERSATIONS.map((_, index) => index).filter((index) => {
+    const conversation = CONVERSATIONS[index]
+    const latestMessage = messagesByChat[index]?.at(-1)
+    const matchesSearch = `${conversation.name} ${latestMessage?.text ?? conversation.last}`
       .toLowerCase()
       .includes(searchValue.toLowerCase())
+    const unread = readChats.has(index) ? 0 : conversation.unread
     const matchesTab =
       activeTab === 'All' ||
-      (activeTab === 'Unread' && conversation.unread > 0) ||
+      (activeTab === 'Unread' && unread > 0) ||
       (activeTab === 'Groups' && /group|team|project/i.test(conversation.name)) ||
       (activeTab === 'Churches' && /church|ministries/i.test(conversation.name))
     return matchesSearch && matchesTab
   })
+
+  const openConversation = (index: number) => {
+    setReadChats((current) => new Set(current).add(index))
+    setOpenChat(index)
+  }
 
   if (openChat !== null) {
     const conv = CONVERSATIONS[openChat]
@@ -198,10 +217,15 @@ export default function ChatScreen() {
       <div className="chat-screen flex flex-col h-full" style={{ background: 'var(--fs-bg)' }}>
         {/* Chat header */}
         <div
-          className="fs-fade-down flex items-center gap-3 px-4 py-3 border-b"
+          className="chat-thread-header fs-fade-down flex items-center gap-3 px-4 py-3 border-b"
           style={{ borderColor: 'var(--fs-border-soft)' }}
         >
-          <button onClick={() => setOpenChat(null)} className="fs-press p-1">
+          <button
+            type="button"
+            onClick={() => setOpenChat(null)}
+            className="chat-icon-button fs-press"
+            aria-label="Back to conversations"
+          >
             <svg
               width="22"
               height="22"
@@ -228,12 +252,12 @@ export default function ChatScreen() {
               />
             )}
           </div>
-          <div className="flex-1">
-            <p className="font-semibold text-sm" style={{ color: 'var(--fs-text)' }}>
+          <div className="min-w-0 flex-1">
+            <p className="truncate font-semibold text-sm" style={{ color: 'var(--fs-text)' }}>
               {conv.name}
             </p>
             <p
-              className="text-xs flex items-center gap-1.5"
+              className="flex items-center gap-1.5 truncate text-xs"
               style={{
                 color: isReplying ? '#7c5cfc' : conv.online ? '#22c55e' : 'var(--fs-text-3)',
               }}
@@ -248,7 +272,11 @@ export default function ChatScreen() {
             </p>
           </div>
           <div className="flex gap-2">
-            <button className="fs-press p-2">
+            <button
+              type="button"
+              className="chat-icon-button fs-press"
+              aria-label={`Call ${conv.name}`}
+            >
               <svg
                 width="20"
                 height="20"
@@ -288,7 +316,7 @@ export default function ChatScreen() {
                 </div>
               )}
               <div
-                className="max-w-[75%] px-4 py-2.5 rounded-2xl"
+                className="min-w-0 max-w-[82%] rounded-2xl px-4 py-2.5"
                 style={
                   m.from === 'me'
                     ? { background: '#7c5cfc', color: '#fff', borderBottomRightRadius: 4 }
@@ -299,7 +327,9 @@ export default function ChatScreen() {
                       }
                 }
               >
-                <p className="text-sm leading-relaxed">{m.text}</p>
+                <p className="break-words text-sm leading-relaxed [overflow-wrap:anywhere]">
+                  {m.text}
+                </p>
                 <p
                   className="text-[10px] mt-1 text-right"
                   style={{ color: m.from === 'me' ? 'rgba(255,255,255,0.6)' : 'var(--fs-text-3)' }}
@@ -347,7 +377,7 @@ export default function ChatScreen() {
               className="mb-2 flex items-center justify-between gap-3 rounded-xl bg-red-50 px-3 py-2 text-xs text-red-700"
               role="alert"
             >
-              <span>{replyError}</span>
+              <span className="min-w-0 break-words [overflow-wrap:anywhere]">{replyError}</span>
               <button
                 type="button"
                 className="font-semibold"
@@ -362,7 +392,7 @@ export default function ChatScreen() {
             </div>
           )}
           <div className="flex items-center gap-3">
-            <button className="fs-press p-2">
+            <button type="button" className="chat-icon-button fs-press" aria-label="Add attachment">
               <svg
                 width="20"
                 height="20"
@@ -377,22 +407,29 @@ export default function ChatScreen() {
                 <line x1="8" y1="12" x2="16" y2="12" />
               </svg>
             </button>
-            <div className="flex-1 relative">
-              <input
+            <div className="relative min-w-0 flex-1">
+              <textarea
                 value={messageText}
                 onChange={(e) => {
                   const value = e.target.value
                   setDraftsByChat((current) => ({ ...current, [openChat]: value }))
                 }}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) void sendMessage()
+                  if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
+                    e.preventDefault()
+                    void sendMessage()
+                  }
                 }}
+                rows={1}
+                maxLength={MAX_MESSAGE_LENGTH}
                 placeholder="Message…"
-                className="w-full px-4 py-2.5 rounded-2xl text-sm outline-none"
+                aria-label={`Message ${conv.name}`}
+                className="chat-composer-input block w-full resize-none rounded-2xl px-4 py-2.5 text-sm outline-none"
                 style={{ background: 'var(--fs-input-bg)', color: 'var(--fs-text)' }}
               />
             </div>
             <button
+              type="button"
               onClick={() => void sendMessage()}
               disabled={!messageText.trim() || isReplying}
               aria-label="Send message"
@@ -436,8 +473,10 @@ export default function ChatScreen() {
             Chats
           </h1>
           <button
+            type="button"
             className="fs-press w-9 h-9 rounded-full flex items-center justify-center"
             style={{ background: 'var(--fs-chip)' }}
+            aria-label="Start a new conversation"
           >
             <svg
               width="18"
@@ -582,12 +621,15 @@ export default function ChatScreen() {
 
       {/* Conversation list */}
       <div className="fs-stagger bottom-safe flex flex-col">
-        {visibleConversations.map((conv) => {
-          const i = CONVERSATIONS.indexOf(conv)
+        {visibleConversationIndexes.map((i) => {
+          const conv = CONVERSATIONS[i]
+          const latestMessage = messagesByChat[i]?.at(-1)
+          const unread = readChats.has(i) ? 0 : conv.unread
           return (
             <button
               key={i}
-              onClick={() => setOpenChat(i)}
+              type="button"
+              onClick={() => openConversation(i)}
               className="fs-press fs-fade-up flex items-center gap-3 px-5 py-3 transition-colors text-left"
             >
               <div className="relative flex-shrink-0">
@@ -617,21 +659,21 @@ export default function ChatScreen() {
                   </span>
                 </div>
                 <p className="text-xs truncate mt-0.5" style={{ color: 'var(--fs-text-3)' }}>
-                  {conv.last}
+                  {latestMessage?.text ?? conv.last}
                 </p>
               </div>
-              {conv.unread > 0 && (
+              {unread > 0 && (
                 <div
                   className="w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold flex-shrink-0"
                   style={{ background: '#7c5cfc' }}
                 >
-                  {conv.unread}
+                  {unread}
                 </div>
               )}
             </button>
           )
         })}
-        {visibleConversations.length === 0 && (
+        {visibleConversationIndexes.length === 0 && (
           <div className="px-5 py-16 text-center text-sm" style={{ color: 'var(--fs-text-3)' }}>
             No conversations match your filters.
           </div>

@@ -36,12 +36,14 @@ function AppShell() {
   const { theme } = useTheme();
   const [screen, setScreen] = useState<Screen>("onboarding");
   const [activeTab, setActiveTab] = useState<"home" | "explore" | "chat" | "profile">("home");
+  const [chatThreadOpen, setChatThreadOpen] = useState(false);
 
   const showNav = screen !== "onboarding";
   const showDesktopRail = screen === "home" || screen === "explore" || screen === "profile";
 
   const navigate = (s: Screen) => {
     setScreen(s);
+    if (s !== "chat") setChatThreadOpen(false);
     if (s === "home" || s === "explore" || s === "chat" || s === "profile") {
       setActiveTab(s as typeof activeTab);
     }
@@ -54,7 +56,7 @@ function AppShell() {
 
   return (
     <div className="app-canvas" data-theme={theme}>
-      <div className="app-frame">
+      <div className="app-frame" data-chat-thread={chatThreadOpen}>
         <ThemeToggle />
         {/* Status bar */}
         <div
@@ -83,7 +85,7 @@ function AppShell() {
           {screen === "video" && (
             <VideoScreen onBack={() => navigate("home")} />
           )}
-          {screen === "chat" && <ChatScreen />}
+          {screen === "chat" && <ChatScreen onThreadChange={setChatThreadOpen} />}
           {screen === "profile" && <ProfileScreen onVideoPress={() => navigate("video")} />}
           {screen === "create" && (
             <CreateScreen onBack={() => navigate("home")} />
